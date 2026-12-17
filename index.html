@@ -744,7 +744,7 @@ function draftCard(){
   if(!rascunhos().length) return '';
   return `<div class="card sec" style="border-left:4px solid var(--yellow)">
       <div class="sec-h" style="padding:12px 16px 6px"><div><h2 style="font-size:14px">Rascunhos para continuar</h2><p>Começados no celular ou salvos sem finalizar. Só a coordenação vê enquanto não publicar.</p></div><div class="right" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="pill warn">${rascunhos().length}</span><button class="btn btn-sm" onclick="apagarRascunhos()">Apagar todos</button></div></div>
-      ${rascunhos().map(function(x){ const ll=loja(x.lojaId); const n=CHECKLIST.filter(i=>x.itens&&x.itens[i.cod]).length; return `<div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line2);flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>${esc(ll.nome)}</b> <span style="color:var(--muted);font-size:10.5px">· ${dataBR(x.data)} · ${n} de ${CHECKLIST.length} itens marcados</span></div><button class="btn btn-sm btn-p" onclick="abrirVisitaForm('${x.id}')">Continuar</button><button class="btn btn-sm" style="color:#B3262D;border-color:#F6C9CC" onclick="apagarVisita('${x.id}')">Excluir</button></div>`; }).join('')}
+      ${rascunhos().map(function(x){ const ll=loja(x.lojaId); const n=CHECKLIST.filter(i=>x.itens&&x.itens[i.cod]).length; const nf=Object.keys(UP).filter(k=>k.indexOf(x.id+'|')===0).reduce((a,k)=>a+(UP[k]||[]).length,0); return `<div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line2);flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>${esc(ll.nome)}</b> <span style="color:var(--muted);font-size:10.5px">· ${dataBR(x.data)} · ${n} de ${CHECKLIST.length} itens marcados${nf?' · '+nf+' foto(s)':''}</span></div><button class="btn btn-sm btn-p" onclick="abrirVisitaForm('${x.id}')">Continuar</button><button class="btn btn-sm" style="color:#B3262D;border-color:#F6C9CC" onclick="apagarVisita('${x.id}')">Excluir</button></div>`; }).join('')}
     </div>`;
 }
 function viewVisitas(){
@@ -1085,7 +1085,7 @@ function abrirVisitaForm(id,lojaId){
         <div class="cod">${i.cod}</div>
         <div class="t"><b style="font-size:11.5px">${esc(i.titulo)}</b>
           <input class="obs-in" data-cod="${i.cod}" value="${esc(NV.obs[i.cod]||'')}" oninput="agendarRascunho()" placeholder="Observação / evidência (opcional)" style="margin-top:6px;width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:11px">
-          ${nf?`<div style="font-size:9px;color:var(--ok);font-weight:700;margin-top:3px">${nf} foto(s) já anexada(s)</div>`:''}
+          ${nf?`<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">${fotosItem(v,i.cod).map(f=>`<img src="${f.src}" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:6px;border:1px solid #DDE4EF">`).join('')}</div><div style="font-size:9px;color:var(--ok);font-weight:700;margin-top:3px">${nf} foto(s) anexada(s)</div>`:''}
         </div>
         <div class="tri" data-tri="${i.cod}">
           <button class="${st==='C'?'on C':''}" onclick="nvSet('${i.cod}','C',this)">C</button>
@@ -1126,7 +1126,7 @@ function nvFoto(cod){
     const rd=new FileReader();
     rd.onload=function(e){ const img=new Image();
       img.onload=function(){ const cv=document.createElement('canvas'); const sc=Math.min(1,900/Math.max(img.width,img.height)); cv.width=img.width*sc; cv.height=img.height*sc; cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
-        const src=cv.toDataURL('image/jpeg',.72); NV.fotos[cod]=src; const b=q('#fb_'+cod); if(b){ b.style.background='#E6F7F0'; b.style.borderColor='#0E9F6E'; } toast('Foto anexada em '+cod);
+        const src=cv.toDataURL('image/jpeg',.72); NV.fotos[cod]=src; const b=q('#fb_'+cod); if(b){ b.style.background='#E6F7F0'; b.style.borderColor='#0E9F6E'; const ck=b.closest('.ck'); const t=ck&&ck.querySelector('.t'); if(t){ let pv=t.querySelector('.nv-prev'); if(!pv){ pv=document.createElement('img'); pv.className='nv-prev'; pv.alt=''; pv.style.cssText='display:block;width:64px;height:48px;object-fit:cover;border-radius:6px;border:1px solid #DDE4EF;margin-top:6px'; t.appendChild(pv); } pv.src=src; } } if(window.agendarRascunho) window.agendarRascunho(); toast('Foto anexada em '+cod);
       }; img.src=e.target.result; };
     rd.readAsDataURL(f);
   };
@@ -1155,7 +1155,7 @@ function salvarVisita(modo){
   const itens=Object.assign({},NV.itens);
   const faltam=CHECKLIST.filter(i=>!itens[i.cod]).length;
   if(!data){ toast('Informe a data da visita'); return; }
-  if(modo!=='final' && CHECKLIST.every(function(i){ return !itens[i.cod]; })){ toast('Marque ao menos um item para guardar o rascunho'); return; }
+  if(modo!=='final' && CHECKLIST.every(function(i){ return !itens[i.cod]; }) && !Object.keys(NV.fotos||{}).length){ toast('Marque um item ou anexe uma foto para guardar o rascunho'); return; }
   if(modo==='final'){
     if(faltam){ toast('Faltam '+faltam+' itens para marcar'); return; }
     if(quebra==null){ toast('Preencha a quebra do dia para finalizar'); return; }
@@ -1168,11 +1168,11 @@ function salvarVisita(modo){
   const ant=VISITAS.find(x=>x.id===id);
   const nova={id:id,lojaId:l.id,data:data,nota:nota,itens:itens,obs:obs,nc:nc,quebra:quebra,auditor:auditor,tipo:'Visita de auditoria',compromisso:comp,gerente:gerente,rascunho:modo!=='final',campo:false,publicado:modo==='final',publicadoEm:modo==='final'?new Date().toISOString():null};
   if(gerente && gerente!==l.gerente && gerente!=='a informar'){ GER[l.id]=gerente; l.gerente=gerente; try{ localStorage.setItem('dd_gerentes',JSON.stringify(GER)); }catch(e){} }
-  Object.keys(NV.fotos||{}).forEach(function(cod){ const k=id+'|'+cod; (UP[k]=UP[k]||[]).push(NV.fotos[cod]); idbPut(k+'-'+Date.now(),NV.fotos[cod]).catch(function(){}); });
+  const novasFotos=window.absorverFotos?window.absorverFotos(nova):{};
   if(ant){ const ix=VISITAS.indexOf(ant); VISITAS[ix]=nova; } else { VISITAS.unshift(nova); }
   VISITAS.sort((a,b)=>a.data<b.data?1:-1);
   persistir();
-  if(window.dbSalvarVisita) window.dbSalvarVisita(nova, NV.fotos);
+  if(window.dbSalvarVisita) window.dbSalvarVisita(nova, novasFotos);
   NV.__skipAuto=true;
   closeModal(); ST.view='visitas'; ST.lojaId=l.id; ST.vid=null; render(); window.scrollTo({top:0});
   toast(modo==='final'?('Visita publicada em '+l.nome+' · '+nota+'%. Sócios e regionais já podem ver.'):'Rascunho salvo. Sincronizado com o portal.');
@@ -1525,7 +1525,7 @@ try{
     var comp=el('nvComp')?el('nvComp').value.trim():'';
     var gerente=(el('nvGer')?el('nvGer').value.trim():'')||l.gerente||'';
     var auditor=(el('nvAuditor')?el('nvAuditor').value.trim():'')||'Leandro Lima';
-    var preenchido=Object.keys(itens).length||Object.keys(obs).length||quebra!=null||comp;
+    var preenchido=Object.keys(itens).length||Object.keys(obs).length||Object.keys(NV.fotos||{}).length||quebra!=null||comp;
     if(!preenchido) return null;
     var aplic=CHECKLIST.filter(function(i){ return itens[i.cod]&&itens[i.cod]!=='NA'; }).length;
     var conf=CHECKLIST.filter(function(i){ return itens[i.cod]==='C'; }).length;
@@ -1536,6 +1536,21 @@ try{
       auditor:auditor,tipo:'Visita de auditoria',compromisso:comp,gerente:gerente,
       rascunho:true,campo:false,publicado:false,publicadoEm:null};
   }
+
+  function absorverFotos(v){
+    var novas={};
+    Object.keys(NV.fotos||{}).forEach(function(cod){
+      var src=NV.fotos[cod]; if(!src) return;
+      var k=v.id+'|'+cod;
+      (UP[k]=UP[k]||[]);
+      if(UP[k].indexOf(src)<0) UP[k].push(src);
+      idbPut(k+'-'+Date.now()+Math.random().toString().slice(2),src).catch(function(){});
+      novas[cod]=src;
+    });
+    NV.fotos={};
+    return novas;
+  }
+  window.absorverFotos=absorverFotos;
 
   function agendarRascunho(){
     if(!NV || NV.publicado || !el('nvLoja')) return;
@@ -1553,7 +1568,9 @@ try{
     if(ix>=0) VISITAS[ix]=v; else VISITAS.unshift(v);
     VISITAS.sort(function(a,b){ return a.data<b.data?1:-1; });
     persistir();
-    statusSync('Rascunho salvo');
+    var novas=absorverFotos(v);
+    if(Object.keys(novas).length && window.dbSalvarVisita) window.dbSalvarVisita(v,novas);
+    statusSync(Object.keys(novas).length?'Rascunho salvo · enviando foto…':'Rascunho salvo');
     return true;
   }
 
