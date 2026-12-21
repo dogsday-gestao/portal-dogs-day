@@ -557,7 +557,7 @@ const LOJAS=[
   {id:11,nome:'Perdizes',regional:'R3',gerente:'a informar'},
   {id:12,nome:'Pinheiros',regional:'R3',gerente:'a informar'},
   {id:13,nome:'Bandeirantes',regional:'R3',gerente:'a informar'},
-  {id:14,nome:'Granja Julieta',regional:'R3',gerente:'a informar'},
+  {id:14,nome:'Santo Amaro',regional:'R3',gerente:'a informar'},
   {id:15,nome:'Santa Catarina',regional:'R3',gerente:'a informar'},
   {id:16,nome:'São Vicente',regional:'R5',gerente:'a informar'}
 ];
@@ -1733,9 +1733,20 @@ async function gerarPPT(){
     s.addImage({data:logo,x:12.2,y:.1,w:.8,h:.8}); s.addText(String(n),{x:12.2,y:7.15,w:.7,h:.2,fontFace:F,fontSize:9,color:'555555',align:'right'});
     const ft=(fonte||'')+(ex&&/vis|comp|loj|rep/i.test(fonte||'')?' · contém dados de exemplo':''); if(ft) s.addText(ft,{x:.8,y:7.0,w:11.7,h:.2,fontFace:F,fontSize:9,color:'808080'}); return s; };
   const bar=(s,y,t)=>{ y=Math.min(y,6.45); s.addShape('rect',{x:.8,y,w:11.8,h:.45,fill:{color:YEL}}); s.addText(t,{x:1,y,w:11.5,h:.45,fontFace:F,fontSize:14,bold:true,color:NAVY,valign:'middle',fit:'shrink'}); };
-  const tab=(s,y,hd,rs,cw,o={})=>{ const k=11.8/cw.reduce((a,b)=>a+b,0), fs=o.fs||11, al=j=>(o.left||(o.leftCols&&o.leftCols.includes(j))||!j||(o.ll&&j===hd.length-1))?'left':'right';
-    s.addTable([hd.map((h,j)=>({text:h,options:{bold:true,color:'FFFFFF',fill:{color:NAVY},fontSize:fs,align:al(j)}}))].concat(rs.map((r,i)=>r.map((c,j)=>({text:String(c),options:{fill:{color:o.hi&&!i?YEL:(i%2?'FFFFFF':ZEB)},bold:!!(o.hi&&!i),align:al(j)}})))),
-     {x:.8,y,w:11.8,colW:cw.map(x=>x*k),fontFace:F,fontSize:fs,color:'222222',rowH:o.rh||.32,valign:'middle',border:{type:'none'}}); };
+  // Desenha a tabela com retângulos e caixas de texto (sem a:tbl): o WPS abria os slides com tabela em branco.
+  const tab=(s,y,hd,rs,cw,o={})=>{ const k=11.8/cw.reduce((a,b)=>a+b,0), fs=o.fs||11, rh=o.rh||.32, ws=cw.map(x=>x*k), al=j=>(o.left||(o.leftCols&&o.leftCols.includes(j))||!j||(o.ll&&j===hd.length-1))?'left':'right';
+    const linhas=[hd].concat(rs);
+    linhas.forEach((row,ri)=>{
+      const bg=ri===0?NAVY:(o.hi&&ri===1?YEL:((ri-1)%2? 'FFFFFF':ZEB));
+      s.addShape('rect',{x:.8,y:y+ri*rh,w:11.8,h:rh,fill:{color:bg}});
+      let x=.8;
+      row.forEach((cell,j)=>{
+        const w=ws[j];
+        s.addText(String(cell),{x:x+.04,y:y+ri*rh,w:Math.max(.1,w-.14),h:rh,fontFace:F,fontSize:fs,bold:ri===0||(o.hi&&ri===1),color:ri===0?'FFFFFF':'222222',align:al(j),valign:'middle',margin:0,fit:'shrink'});
+        x+=w;
+      });
+    });
+  };
   const sum=(r,c)=>r.reduce((a,x)=>a+(pN(x[c])||0),0), tot=(r,c)=>{const t=r.find(x=>/^total/i.test(x[0])); return t?pN(t[c]):sum(r.filter(x=>!/^total/i.test(x[0])),c)};
   const rv=rmVis(), visit=rv.filter(x=>x.v), dir=RM.tipo==='dir', rn=[...new Set(LOJAS.filter(l=>RM.sel.includes(l.id)).map(l=>dig(l.regional)))].join(' + '), nomesSel=new Set(LOJAS.filter(l=>RM.sel.includes(l.id)).map(l=>rmNorm(l.nome))), regsSel=new Set(LOJAS.filter(l=>RM.sel.includes(l.id)).map(l=>dig(l.regional))), knownNomes=new Set(LOJAS.map(l=>rmNorm(l.nome)));
   // Em export regional, uma loja do financeiro pode não existir no cadastro de visitas (ex.: SANTO AMARO x GRANJA JULIETA).
@@ -1772,7 +1783,7 @@ async function gerarPPT(){
     else if(d.id==='vres'){ const nm=visit.length?Math.round(visit.reduce((a,x)=>a+x.v.nota,0)/visit.length):null, pe=visit.reduce((a,x)=>a+x.pend.length,0), qm=visit.filter(x=>x.v.quebra!=null);
       const s=S('RESUMO DAS VISITAS | '+mes.toUpperCase(),M('vres',visit.length+' de '+rv.length+' '+(rv.length===1?'loja visitada':'lojas visitadas')+'; nota média '+(nm==null?'—':nm+'%')+' e '+pe+' '+(pe===1?'pendência aberta':'pendências abertas')+'.'),'Fonte: visitas finalizadas no sistema (checklist de '+CHECKLIST.length+' itens).');
       [['LOJAS VISITADAS',visit.length+'/'+rv.length],['NOTA MÉDIA',nm==null?'—':nm+'%'],['QUEBRA MÉDIA NO DIA',qm.length?pF(qm.reduce((a,x)=>a+Number(x.v.quebra),0)/qm.length)+'%':'—'],['PENDÊNCIAS',String(pe)]].forEach((k,i)=>{ s.addShape('rect',{x:.8+i*3,y:2.1,w:2.8,h:.8,fill:{color:i==3?YEL:'EEF2FB'}}); s.addText(k[0],{x:.9+i*3,y:2.12,w:2.6,h:.3,fontFace:F,fontSize:11,bold:true,color:NAVY}); s.addText(k[1],{x:.9+i*3,y:2.4,w:2.6,h:.45,fontFace:F,fontSize:21,bold:true,color:'000000'}); });
-      const big=rv.length>10; tab(s,3.05,['LOJA','VISITA','NOTA','VARIAÇÃO','QUEBRA DIA','PEND.','COMPROMISSO'],rv.map(x=>x.v?[x.l.nome,dBR(x.v.data),x.v.nota+'%',x.a?((x.v.nota-x.a.nota>0?'+':'')+(x.v.nota-x.a.nota)+' p.p.'):'—',x.v.quebra==null?'—':pF(Number(x.v.quebra))+'%',x.pend.length,String(x.v.compromisso||'—').split('\n')[0].slice(0,70)]:[x.l.nome,'sem visita','—','—','—','—','—']),[1.8,1.05,.75,1.05,1.25,.8,5.1],{fs:big?8.5:11,rh:big?.21:.34,ll:1,leftCols:[0,1]}); }
+      const big=rv.length>10; tab(s,3.05,['LOJA','VISITA','NOTA','VARIAÇÃO','QUEBRA DIA','PEND','COMPROMISSO'],rv.map(x=>x.v?[x.l.nome,dBR(x.v.data),x.v.nota+'%',x.a?((x.v.nota-x.a.nota>0?'+':'')+(x.v.nota-x.a.nota)+' p.p.'):'—',x.v.quebra==null?'—':pF(Number(x.v.quebra))+'%',x.pend.length,String(x.v.compromisso||'—').split('\n')[0].slice(0,70)]:[x.l.nome,'sem visita','—','—','—','—','—']),[1.8,1.05,.75,1.05,1.25,.95,4.95],{fs:big?8.5:11,rh:big?.21:.34,ll:1,leftCols:[0,1]}); }
     else if(d.id==='vrep'){ const c={}; visit.forEach(x=>x.pend.forEach(i=>(c[i.cod]=c[i.cod]||[]).push(x.l.nome))); const k=Object.keys(c).sort((a,b)=>c[b].length-c[a].length).slice(0,6);
       if(!k.length){ sem.push(d.n+' (sem pendências)'); continue; } const it=cod=>CHECKLIST.find(i=>i.cod===cod);
       const s=S('O QUE MAIS SE REPETE NAS VISITAS',M('vrep',it(k[0]).titulo+' apareceu em '+c[k[0]].length+' loja(s) em '+mes+'.'),'Fonte: checklist das visitas finalizadas.');
@@ -1786,7 +1797,7 @@ async function gerarPPT(){
     else if(d.id==='reb'){ const rows=r.filter(x=>!/^total/i.test(x[1])&&!/^total/i.test(x[0])&&incluiStore(x)); if(!rows.length){ sem.push(d.n+' (sem linhas de lojas)'); continue; }
       const l=rows.slice().sort((a,b)=>(pN(b[5])||0)-(pN(a[5])||0)), Tq=sum(l,2), Tr=sum(l,5), rt=Tq?Tr/Tq*100:null;
       const s=S('AVALIAÇÃO DE REBAIXAS | REGIONAL '+rn,M('reb','R$ '+pF(Tr)+' de rebaixa contra R$ '+pF(Tq)+' de quebra'+(rt==null?'':'; rebaixa cobre '+pF(rt)+'% da quebra')+'.'),'Fonte: tabela de lojas. Rebaixa é ação preventiva; quebra é o resultado.');
-      tab(s,2.1,['LOJA','REBAIXA (R$)','QUEBRA (R$)','QUEBRA %','REBAIXA / QUEBRA','LEITURA'],l.map(x=>{const rr=pN(x[5]),qq=pN(x[2]),pc=qq?rr/qq*100:null;return [x[1],x[5]||'—',x[2]||'—',x[3]||'—',pc==null?'—':pF(pc)+'%',pc==null?'sem base':pc>=50?'cobre boa parte':pc>=20?'cobertura parcial':'cobertura baixa'];}),[2.3,1.8,1.8,1.2,1.8,2.9],{hi:1,fs:l.length>12?8.5:10,rh:l.length>12?.24:.34,leftCols:[0,5]});
+      tab(s,2.1,['LOJA','REBAIXA (R$)','QUEBRA (R$)','QUEBRA %','REBAIXA/QUEBRA','LEITURA'],l.map(x=>{const rr=pN(x[5]),qq=pN(x[2]),pc=qq?rr/qq*100:null;return [x[1],x[5]||'—',x[2]||'—',x[3]||'—',pc==null?'—':pF(pc)+'%',pc==null?'sem base':pc>=50?'cobre boa parte':pc>=20?'cobertura parcial':'cobertura baixa'];}),[2.3,1.8,1.8,1.2,1.8,2.9],{hi:1,fs:l.length>12?8.5:10,rh:l.length>12?.24:.34,leftCols:[0,5]});
       bar(s,6.65,'Total rebaixa R$ '+pF(Tr)+' · '+(rt==null?'sem base':pF(rt)+'% da quebra')+'.'); }
     else if(d.id==='vloj'){ if(!visit.length){ sem.push(d.n+' (sem visitas no mês)'); continue; }
       for(const x of visit){ const v=x.v, s=S('LOJA '+x.l.nome.toUpperCase()+' | REGIONAL '+dig(x.l.regional),M('vloj_'+x.l.id,'Visita de '+dBR(v.data)+' · nota '+v.nota+'%'+(x.a?' ('+(v.nota-x.a.nota>=0?'+':'')+(v.nota-x.a.nota)+' p.p. vs. visita anterior)':'')+' · quebra no dia '+(v.quebra==null?'—':pF(Number(v.quebra))+'%')),'Gerente: '+(v.gerente||x.l.gerente)+(v.ex?' · exemplo':''));
