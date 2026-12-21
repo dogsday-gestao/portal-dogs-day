@@ -124,6 +124,39 @@ input,select,textarea{font-family:inherit;font-size:13px}
 .ck .thumbs{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
 .ck .thumbs img{width:64px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:pointer}
 .ck .st{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+/* ações combinadas */
+.acoes-form{margin-top:7px;padding:8px 10px;background:#F7FAFF;border-left:3px solid var(--blue);border-radius:0 7px 7px 0}
+.acoes-form .af-l{font-size:8.5px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:0 0 3px}
+.acoes-form textarea{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;font-size:11px;line-height:1.4;margin-bottom:7px;resize:vertical;background:#fff}
+.acoes-form textarea:last-child{margin-bottom:0}
+.acoes-form textarea:focus{outline:2px solid #C9D8FF;border-color:var(--blue)}
+.acoes-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.acao-card{border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff}
+.acao-card.tem-reg{border-color:#E9BE00;background:#FFFDF3}
+.acao-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
+.acao-top .cod{font-size:9.5px;font-weight:800;color:var(--blue);background:#EDF2FF;padding:2px 6px;border-radius:5px}
+.acao-top b{font-size:11.5px;line-height:1.3;flex:1;min-width:120px}
+.acao-row{margin-top:6px}
+.acao-row>span{display:block;font-size:8.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:800;margin-bottom:2px}
+.acao-row p{font-size:11px;line-height:1.45;color:#26364F;white-space:pre-line}
+.acao-row.reg p{color:#6A4E00}
+.acoes-visita{margin-bottom:12px}
+.acao-linha{border-top:1px solid var(--line2);padding:10px 16px}
+.acao-linha:first-of-type{border-top:0}
+.acao-linha .al-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.acao-linha .al-h .cod{font-size:9.5px;font-weight:800;color:var(--blue);background:#EDF2FF;padding:2px 6px;border-radius:5px}
+.acao-linha .al-h b{font-size:11.5px;line-height:1.3;flex:1;min-width:140px}
+.al-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.al-grid label{display:block;font-size:8.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:800}
+.al-grid textarea{width:100%;margin-top:3px;padding:7px 8px;border:1px solid var(--line);border-radius:7px;font:inherit;font-size:11px;line-height:1.4;resize:vertical;background:#fff;color:var(--txt)}
+.al-grid textarea:focus{outline:2px solid #C9D8FF;border-color:var(--blue)}
+.acao-linha.read .al-grid{grid-template-columns:1fr 1fr}
+.acao-linha.read p{font-size:11px;line-height:1.45;margin:2px 0 0;color:#26364F;white-space:pre-line}
+.acao-modal{border-top:1px solid var(--line2);padding:9px 0}
+.acao-modal:first-of-type{border-top:0}
+.acao-modal .am-h{display:flex;gap:7px;align-items:center;margin-bottom:7px;flex-wrap:wrap}
+.acao-modal .am-h .cod{font-size:9.5px;font-weight:800;color:var(--blue);background:#EDF2FF;padding:2px 6px;border-radius:5px}
+.acao-modal .am-h b{font-size:11.5px}
 
 /* table */
 .tbl-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff;max-width:100%;-webkit-overflow-scrolling:touch}
@@ -230,6 +263,11 @@ table.tbl{width:100%;border-collapse:collapse;font-size:11.5px}
   .sb{display:none}
   .main{padding:14px 12px 84px}
   .kpis{grid-template-columns:1fr;gap:9px}
+  .kpis.k3{grid-template-columns:repeat(3,1fr)!important;gap:7px!important}
+  .kpis.k3 .kpi{padding:10px 8px}
+  .kpis.k3 .kpi .l{font-size:8px;letter-spacing:.3px;line-height:1.25}
+  .kpis.k3 .kpi .v{font-size:24px}
+  .kpis.k3 .kpi .s{font-size:9px;line-height:1.25;margin-top:5px}
   .top h1{font-size:18px}
   .ficha-h .nums{margin-left:0;gap:18px;width:100%}
   .ck{grid-template-columns:44px 1fr;gap:8px}
@@ -253,6 +291,9 @@ table.tbl{width:100%;border-collapse:collapse;font-size:11.5px}
   .tbl.matrix th,.tbl.matrix td{padding:8px 3px;font-size:10px}
   .tbl.matrix th:first-child,.tbl.matrix td:first-child{position:sticky;left:0;background:#fff;z-index:1;min-width:84px;max-width:104px;white-space:normal;line-height:1.2;padding-left:7px}
   .tbl.matrix th.c,.tbl.matrix td.c{min-width:40px;padding:8px 2px;font-size:9px}
+  .acoes-grid,.al-grid{grid-template-columns:1fr}
+  .acao-card{padding:10px}
+  .acao-linha{padding:10px 12px}
 }
 
 /* comitê */
@@ -375,6 +416,8 @@ body.portal-locked #ddLogin{display:flex}
     <nav class="nav" id="nav">
       <button data-view="visao" onclick="go('visao')"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-5 3 3 5-6"/></svg>Visão Executiva</button>
       <button data-view="visitas" onclick="go('visitas')"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="m8 12 2 2 4-4"/></svg>Visitas &amp; Checklist</button>
+      <button data-view="reuniao" onclick="go('reuniao')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Reunião</button>
+      <button data-view="acoes" onclick="go('acoes')"><svg viewBox="0 0 24 24"><path d="M9 4h6a2 2 0 0 1 2 2v1H7V6a2 2 0 0 1 2-2Z"/><path d="M7 6H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2"/><path d="m8 13 2 2 5-5"/></svg>Ficha de Avaliação</button>
       <button data-view="comparar" onclick="go('comparar')"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Comparação mensal</button>
       <button data-view="controles" onclick="go('controles')"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z"/></svg>Controles</button>
       <button data-view="evidencias" onclick="go('evidencias')"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-5-5L5 19"/></svg>Evidências</button>
@@ -405,6 +448,8 @@ body.portal-locked #ddLogin{display:flex}
 <nav class="mnav" id="mnav">
   <button data-view="visao" onclick="go('visao')"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-5 3 3 5-6"/></svg>Visão</button>
   <button data-view="visitas" onclick="go('visitas')"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="m8 12 2 2 4-4"/></svg>Visitas</button>
+  <button data-view="acoes" onclick="go('acoes')"><svg viewBox="0 0 24 24"><path d="M9 4h6a2 2 0 0 1 2 2v1H7V6a2 2 0 0 1 2-2Z"/><path d="M7 6H5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2"/><path d="m8 13 2 2 5-5"/></svg>Ficha</button>
+  <button data-view="reuniao" onclick="go('reuniao')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Reunião</button>
   <button data-view="controles" onclick="go('controles')"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z"/></svg>Controles</button>
   <button data-view="evidencias" onclick="go('evidencias')"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-5-5L5 19"/></svg>Fotos</button>
 </nav>
@@ -453,6 +498,7 @@ body.portal-locked #ddLogin{display:flex}
 <div class="toast" id="toast"></div>
 </body>
 </html>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* ==========================================================================
@@ -586,6 +632,37 @@ function gerarVisitas(){
 /* exemplos, gerentes e compromisso */
 let SHOWEX=true;
 const AC={'REC-01':'conferência cega no coletor em todo recebimento','REC-02':'conferir 100% das NFs no dia seguinte','REC-03':'receber somente pelo sistema','EST-01':'aplicar PVPS no estoque e na gôndola toda semana','EST-02':'desobstruir e endereçar o depósito','EST-03':'separar e lançar avarias e vencidos no dia','EST-04':'abrir chamado e consertar a estrutura ou o equipamento','PIS-01':'checar furos de gôndola e repor pelo estoque diariamente','PIS-02':'repor antes dos horários de pico','PIS-03':'conferir etiquetas e ofertas contra o sistema','PIS-04':'varrer validades na área de venda toda semana','PDV-01':'cada operador usar o próprio login','PDV-02':'trocar senhas e não compartilhar','PDV-03':'justificar cancelamentos e conferir sangrias por turno','FECH-01':'registrar e atualizar o protocolo de todo SAC','FECH-02':'acompanhar o Top 10 de quebras com ação por item','FECH-03':'lançar descontos na finalidade correta','FECH-04':'revisar o compromisso semanalmente com a equipe','FECH-05':'identificar, rebaixar e acompanhar os itens a vencer'};
+const AKEY=cod=>'__acao_'+cod;
+const PKEY=cod=>'__apoio_'+cod;
+function acaoItem(v,cod){ return (v&&v.itens&&typeof v.itens[AKEY(cod)]==='string')?v.itens[AKEY(cod)]:''; }
+function apoioItem(v,cod){ return (v&&v.itens&&typeof v.itens[PKEY(cod)]==='string')?v.itens[PKEY(cod)]:''; }
+function acaoDe(v,cod){ return acaoItem(v,cod)||AC[cod]||''; }
+function gravarAcaoItem(v,cod,campo,valor){
+  if(!v) return;
+  if(!v.itens) v.itens={};
+  var k=campo==='apoio'?PKEY(cod):AKEY(cod);
+  var t=String(valor==null?'':valor).trim();
+  if(t) v.itens[k]=t; else delete v.itens[k];
+}
+function limparAcoesItens(itens){
+  if(!itens) return itens;
+  CHECKLIST.forEach(function(i){
+    if(itens[i.cod]!=='NC'){ delete itens[AKEY(i.cod)]; delete itens[PKEY(i.cod)]; }
+  });
+  return itens;
+}
+function setNVItem(cod,campo,valor){
+  gravarAcaoItem(NV,cod,campo,valor);
+  if(window.agendarRascunho) window.agendarRascunho();
+}
+function salvarAcaoRapida(id,cod,campo,valor){
+  if(!isAdmin()){ toast('Seu acesso é somente leitura'); return; }
+  var v=VISITAS.find(function(x){ return x.id===id; }); if(!v) return;
+  gravarAcaoItem(v,cod,campo,valor);
+  if(v.ex){ toast('Exemplo: a edição não fica salva'); return; }
+  persistir(); toast(campo==='apoio'?'Alinhamento regional salvo':'Ação combinada salva');
+}
+
 function sugerir(itens,quebra){
   const meta=quebra>0?'Reduzir a quebra de '+fmtPct(+quebra)+' para '+fmtPct(quebra*0.9)+' até a próxima visita.':'Reduzir a quebra até a próxima visita.';
   return [meta].concat(CHECKLIST.filter(i=>itens[i.cod]==='NC').map(i=>'• '+i.titulo+': '+AC[i.cod]+'.')).join('\n');
@@ -620,6 +697,28 @@ function salvarObs(id){
   if(v.ex){ toast('Exemplo: a edição não fica salva'); } else { persistir(); toast('Visita completada e salva'); }
   closeModal(); render();
 }
+function completarAcoes(id){
+  const v=VISITAS.find(x=>x.id===id); if(!v) return;
+  const l=loja(v.lojaId);
+  const ncs=CHECKLIST.filter(i=>v.itens[i.cod]==='NC');
+  const campos=ncs.length?ncs.map(function(i){
+    return `<div class="acao-modal"><div class="am-h"><span class="cod">${i.cod}</span><b>${esc(i.titulo)}</b></div>
+      <div class="field"><label>Ação combinada com o gerente</label><textarea class="acao-cmp" data-cod="${i.cod}" rows="2" placeholder="O que o gerente vai fazer e até quando (ex.: destinar a areia avariada até 30/12)">${esc(acaoItem(v,i.cod)||AC[i.cod]||'')}</textarea></div>
+      <div class="field"><label>Alinhamento com regional · só se precisar</label><textarea class="apoio-cmp" data-cod="${i.cod}" rows="2" placeholder="O que o regional precisa providenciar (ex.: caçamba para areia avariada)">${esc(apoioItem(v,i.cod))}</textarea></div>
+    </div>`;
+  }).join(''):'<div class="note">Esta visita não tem item não conforme. Não há ação combinada a preencher.</div>';
+  openModal('Ações combinadas', esc(l.nome)+' · '+dataBR(v.data)+' · '+ncs.length+' item(ns) não conforme(s)',
+    `<div class="note" style="margin-bottom:8px">A ação é o que o gerente vai executar. Se ele depender do regional para conseguir executar, escreva o alinhamento no segundo campo — por exemplo, caçamba para destinar areia avariada.</div>${campos}`,
+    '<button class="btn btn-g" onclick="closeModal()">Cancelar</button><button class="btn btn-p" onclick="salvarAcoes(\''+id+'\')">Salvar ações</button>');
+}
+function salvarAcoes(id){
+  const v=VISITAS.find(x=>x.id===id); if(!v) return;
+  document.querySelectorAll('.acao-cmp').forEach(function(inp){ gravarAcaoItem(v,inp.dataset.cod,'acao',inp.value); });
+  document.querySelectorAll('.apoio-cmp').forEach(function(inp){ gravarAcaoItem(v,inp.dataset.cod,'apoio',inp.value); });
+  if(v.ex){ toast('Exemplo: a edição não fica salva'); } else { persistir(); toast('Ações combinadas salvas'); }
+  closeModal(); render();
+}
+
 function slidesChecklist(){
   const porque={rec:'O que entra errado na loja vira diferença de estoque.',est:'Validade e depósito mal cuidados viram descarte.',piso:'Gôndola vazia ou preço errado perde venda e gera reclamação.',pdv:'Sem senha e controle no caixa, não dá para saber quem fez.',fech:'É onde a loja assume a meta e acompanha o resultado.'};
   const li=(n,t,s)=>`<div class="li"><i>${n}</i><div><b>${esc(t)}</b><span>${esc(s)}</span></div></div>`;
@@ -761,6 +860,56 @@ function draftCard(){
       ${rascunhos().map(function(x){ const ll=loja(x.lojaId); const n=CHECKLIST.filter(i=>x.itens&&x.itens[i.cod]).length; const nf=Object.keys(UP).filter(k=>k.indexOf(x.id+'|')===0).reduce((a,k)=>a+(UP[k]||[]).length,0); return `<div style="display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line2);flex-wrap:wrap"><div style="flex:1;min-width:180px"><b>${esc(ll.nome)}</b> <span style="color:var(--muted);font-size:10.5px">· ${dataBR(x.data)} · ${n} de ${CHECKLIST.length} itens marcados${nf?' · '+nf+' foto(s)':''}</span></div><button class="btn btn-sm btn-p" onclick="abrirVisitaForm('${x.id}')">Continuar</button><button class="btn btn-sm" style="color:#B3262D;border-color:#F6C9CC" onclick="apagarVisita('${x.id}')">Excluir</button></div>`; }).join('')}
     </div>`;
 }
+function acoesCards(v){
+  const ncs=CHECKLIST.filter(i=>v.itens[i.cod]==='NC');
+  if(!ncs.length) return '<div class="card empty">Nenhum item não conforme nesta visita. Não há ação combinada pendente.</div>';
+  return '<div class="acoes-grid">'+ncs.map(function(i){
+    const ac=acaoDe(v,i.cod), ap=apoioItem(v,i.cod);
+    return `<div class="acao-card ${ap?'tem-reg':''}">
+      <div class="acao-top"><span class="cod">${i.cod}</span><b>${esc(i.titulo)}</b>${ap?'<span class="pill warn">Regional</span>':''}</div>
+      <div class="acao-row"><span>Ação combinada com o gerente</span><p>${esc(ac||'A preencher')}</p></div>
+      <div class="acao-row reg"><span>Alinhamento com regional</span><p>${esc(ap||'Não precisa de apoio do regional.')}</p></div>
+    </div>`;
+  }).join('')+'</div>';
+}
+
+function viewAcoes(){
+  const todas=lojasF().map(l=>({l,v:ultimaVisitaF(l.id)})).filter(x=>x.v);
+  const comPend=todas.filter(x=>x.v.nc.length);
+  const itens=comPend.reduce((n,x)=>n+x.v.nc.length,0);
+  const comReg=comPend.reduce((n,x)=>n+x.v.nc.filter(c=>apoioItem(x.v,c)).length,0);
+  if(!comPend.length) return `<div class="top"><div><h1>Ficha de Avaliação</h1><p>Ações combinadas com o gerente e o que depende do regional, loja por loja. Nenhuma pendência aberta no filtro atual.</p></div><div class="right">${btnRascunhos()}${isAdmin()?`<button class="btn btn-p" onclick="novaVisita()">Registrar visita</button>`:''}</div></div><div class="card empty">Sem ações combinadas para mostrar.</div>`;
+  const cards=comPend.sort((a,b)=>a.v.nota-b.v.nota).map(function(x){
+    const l=x.l, v=x.v;
+    const ncs=CHECKLIST.filter(i=>v.itens[i.cod]==='NC');
+    return `<div class="card sec acoes-visita">
+      <div class="sec-h" style="padding:14px 16px 0;margin-bottom:0">
+        <div><h2>${esc(l.nome)}</h2><p>${l.regional} · ${dataBR(v.data)} · ${ncs.length} pendência(s)${v.ex?' · <b>exemplo</b>':''}</p></div>
+        <div class="right">${isAdmin()?`<button class="btn btn-sm" onclick="completarAcoes('${v.id}')">Preencher ações</button>`:''}<button class="btn btn-sm" onclick="abrirLoja(${l.id})">Abrir ficha</button></div>
+      </div>
+      <div class="note" style="padding:8px 16px 0">A ação é o que o gerente vai executar. O alinhamento com regional só entra quando ele depende do regional para conseguir executar.</div>
+      ${ncs.map(function(i){
+        const ac=acaoDe(v,i.cod), ap=apoioItem(v,i.cod);
+        return `<div class="acao-linha ${isAdmin()?'':'read'}">
+          <div class="al-h"><span class="cod">${i.cod}</span><b>${esc(i.titulo)}</b>${ap?'<span class="pill warn">Precisa do regional</span>':''}</div>
+          ${isAdmin()?`<div class="al-grid">
+            <label>Ação combinada com o gerente<textarea rows="2" onchange="salvarAcaoRapida('${v.id}','${i.cod}','acao',this.value)" placeholder="O que o gerente vai fazer e até quando (ex.: destinar a areia avariada até 30/12)">${esc(ac)}</textarea></label>
+            <label>Alinhamento com regional (só se precisar)<textarea rows="2" onchange="salvarAcaoRapida('${v.id}','${i.cod}','apoio',this.value)" placeholder="O que o regional precisa providenciar (ex.: caçamba para areia avariada)">${esc(ap)}</textarea></label>
+          </div>`:`<div class="al-grid"><div><span style="font-size:8.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:800">Ação combinada com o gerente</span><p>${esc(ac||'A preencher')}</p></div><div><span style="font-size:8.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:800">Alinhamento com regional</span><p>${esc(ap||'Não precisa')}</p></div></div>`}
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+  return `<div class="top"><div><h1>Ficha de Avaliação</h1><p>Ações combinadas com o gerente e o que depende do regional, loja por loja. O que você escreve aqui é o que sai no PDF.</p></div><div class="right">${btnRascunhos()}${isAdmin()?`<button class="btn btn-p" onclick="novaVisita()">Registrar visita</button>`:''}</div></div>
+    <div class="kpis k3">
+      <div class="kpi ${itens?'warn':'ok'}"><div class="l">Ações em aberto</div><div class="v">${itens}</div><div class="s">itens não conformes nas últimas visitas</div></div>
+      <div class="kpi ${comReg?'warn':'ok'}"><div class="l">Com apoio do regional</div><div class="v">${comReg}</div><div class="s">itens que dependem de alinhamento regional</div></div>
+      <div class="kpi"><div class="l">Lojas com pendência</div><div class="v">${comPend.length}</div><div class="s">de ${todas.length} lojas no filtro</div></div>
+    </div>
+    <div class="note" style="margin:-4px 0 12px;line-height:1.65"><b>Onde preencher:</b> na visita, ao marcar um item como <b>NC</b>, os campos <b>Ação combinada com o gerente</b> e <b>Alinhamento com regional</b> aparecem logo abaixo do item. Aqui nesta aba você edita direto no cartão da loja ou em <b>Preencher ações</b>. O texto é salvo na visita e usado no PDF.<br><b>Quando usar o regional:</b> só quando o gerente não consegue executar sozinho — por exemplo, caçamba para destinar areia avariada na Acuruí.</div>
+    ${cards}`;
+}
+
 function viewVisitas(){
   const MOB=window.matchMedia('(max-width:760px)').matches;
   if(MOB&&!ST.aberta){
@@ -826,7 +975,7 @@ function viewVisitas(){
   }).join('');
 
   return `<div class="top"><div><h1>Visitas &amp; Checklist</h1><p>Uma aba por loja. Clique no eixo para abrir, veja observação e foto de cada item e compare a evolução mês a mês.</p></div>
-    <div class="right">${window.matchMedia('(max-width:760px)').matches?`<button class="btn" onclick="ST.aberta=false;render()">← Lojas</button>`:''}<button class="btn" onclick="exportarFicha(${l.id})"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>Exportar ficha</button>${isAdmin()?`<label class="btn" style="cursor:pointer">Importar rascunho<input type="file" accept="application/json,.json" style="display:none" onchange="if(this.files[0])importar(this.files[0])"></label><button class="btn btn-p" onclick="novaVisita(${l.id})"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Registrar visita</button>`:''}</div></div>
+    <div class="right">${window.matchMedia('(max-width:760px)').matches?`<button class="btn" onclick="ST.aberta=false;render()">← Lojas</button>`:''}<button class="btn" onclick="exportarFicha(${l.id})"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>Exportar ficha</button>${isAdmin()?`<button class="btn" onclick="completarAcoes('${v.id}')">Preencher ações</button><label class="btn" style="cursor:pointer">Importar rascunho<input type="file" accept="application/json,.json" style="display:none" onchange="if(this.files[0])importar(this.files[0])"></label><button class="btn btn-p" onclick="novaVisita(${l.id})"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Registrar visita</button>`:''}</div></div>
     <div class="tabs">${tabs}</div>
     ${draftCard()}
     <div class="card sec">
@@ -848,8 +997,12 @@ function viewVisitas(){
       </div>
     </div>
 
-    <div class="sec"><div class="sec-h"><div><h2>Ficha de avaliação · ${dataBR(v.data)}</h2><p>19 itens em 5 eixos. Cada não conformidade tem observação e foto quando registrada.</p></div><div class="right"><span class="pill info">${CHECKLIST.length} itens</span></div></div>
+    <div class="sec"><div class="sec-h"><div><h2>Ficha de avaliação · ${dataBR(v.data)}</h2><p>19 itens em 5 eixos. Cada não conformidade tem observação, foto, ação combinada com o gerente e, quando necessário, o apoio do regional.</p></div><div class="right"><span class="pill info">${CHECKLIST.length} itens</span></div></div>
       ${ck}
+    </div>
+
+    <div class="sec"><div class="sec-h"><div><h2>Ações combinadas com o gerente</h2><p>O que o gerente vai executar em cada não conformidade. O alinhamento com regional aparece quando a execução depende dele.</p></div><div class="right"><span class="pill ${v.nc.length?'warn':'ok'}">${v.nc.length} pendência(s)</span>${isAdmin()?`<button class="btn btn-sm btn-p" onclick="completarAcoes('${v.id}')">Preencher ações</button>`:''}</div></div>
+      ${acoesCards(v)}
     </div>
 
     </div>`;
@@ -1110,6 +1263,12 @@ function abrirVisitaForm(id,lojaId){
         <div class="cod">${i.cod}</div>
         <div class="t"><b style="font-size:11.5px">${esc(i.titulo)}</b>
           <input class="obs-in" data-cod="${i.cod}" value="${esc(NV.obs[i.cod]||'')}" oninput="agendarRascunho()" placeholder="Observação / evidência (opcional)" style="margin-top:6px;width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:11px">
+          <div class="acoes-form" id="act_${i.cod}" style="${st==='NC'?'':'display:none'}">
+            <div class="af-l">Ação combinada com o gerente</div>
+            <textarea class="acao-in" data-cod="${i.cod}" rows="2" oninput="setNVItem('${i.cod}','acao',this.value)" placeholder="O que o gerente vai fazer e até quando (ex.: destinar a areia avariada até 30/12)">${esc(NV.itens[AKEY(i.cod)]||'')}</textarea>
+            <div class="af-l">Alinhamento com regional · só se precisar</div>
+            <textarea class="apoio-in" data-cod="${i.cod}" rows="2" oninput="setNVItem('${i.cod}','apoio',this.value)" placeholder="O que o regional precisa providenciar (ex.: caçamba para areia avariada)">${esc(NV.itens[PKEY(i.cod)]||'')}</textarea>
+          </div>
           ${nf?`<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px">${fotosItem(v,i.cod).map(f=>`<img src="${f.src}" data-src="${f.src}" onclick="abrirFotoSrc('form',this.dataset.src)" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:6px;border:1px solid #DDE4EF;cursor:pointer">`).join('')}</div><div style="font-size:9px;color:var(--ok);font-weight:700;margin-top:3px">${nf} foto(s) anexada(s)</div>`:''}
         </div>
         <div class="tri" data-tri="${i.cod}">
@@ -1138,7 +1297,7 @@ function abrirVisitaForm(id,lojaId){
       <div class="field"><label>Auditor</label><input id="nvAuditor" value="${esc(v?v.auditor:'Leandro Lima')}" oninput="agendarRascunho()"></div>
     </div>
     <div class="field"><label>Compromisso com o gerente (redução de quebra)</label><textarea id="nvComp" oninput="NV.manual=true;agendarRascunho()" rows="5" placeholder="Ex.: reduzir de 1,42% para 1,25% até a próxima visita, com PVPS semanal e revisão de rebaixas.">${esc(v?v.compromisso:'')}</textarea></div>
-    <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span class="pill info">Checklist</span><span style="font-size:10.5px;color:var(--muted)">Marque C, NC ou N/A. A observação de cada item entra na ficha e no PDF.</span></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span class="pill info">Checklist</span><span style="font-size:10.5px;color:var(--muted)">Marque C, NC ou N/A. Ao marcar <b>NC</b>, abrem os campos de ação combinada e alinhamento com o regional.</span></div>
     ${grupos}`,
     foot);
 }
@@ -1163,6 +1322,7 @@ function nvSet(cod,st,btn){
   const wrap=btn.parentElement;
   [...wrap.children].forEach(b=>b.classList.remove('on','C','NC','NA'));
   btn.classList.add('on',st);
+  const box=q('#act_'+cod); if(box) box.style.display=st==='NC'?'block':'none';
 }
 
 function salvarVisita(modo){
@@ -1177,7 +1337,7 @@ function salvarVisita(modo){
   const comp=q('#nvComp')?q('#nvComp').value.trim():'';
   const obs={};
   document.querySelectorAll('.obs-in').forEach(function(inp){ const t=inp.value.trim(); if(t) obs[inp.dataset.cod]=t; });
-  const itens=Object.assign({},NV.itens);
+  const itens=limparAcoesItens(Object.assign({},NV.itens));
   const faltam=CHECKLIST.filter(i=>!itens[i.cod]).length;
   if(!data){ toast('Informe a data da visita'); return; }
   if(modo!=='final' && CHECKLIST.every(function(i){ return !itens[i.cod]; }) && !Object.keys(NV.fotos||{}).length){ toast('Marque um item ou anexe uma foto para guardar o rascunho'); return; }
@@ -1308,9 +1468,12 @@ function exportarFicha(id){
   }).join('');
 
   const ncs=CHECKLIST.filter(i=>v.itens[i.cod]==='NC');
-  const plano=ncs.length?`<table class="pl"><thead><tr><th style="width:58px">Item</th><th style="width:38%">O que foi encontrado</th><th>Ação combinada com o gerente</th></tr></thead><tbody>${ncs.map(function(i){
-    return `<tr><td class="cod">${i.cod}</td><td>${esc(v.obs[i.cod]||'Não conformidade registrada na visita.')}</td><td>${esc(AC[i.cod]||'')}</td></tr>`;
+  const apoios=ncs.filter(i=>apoioItem(v,i.cod));
+  const plano=ncs.length?`<table class="pl"><thead><tr><th style="width:52px">Item</th><th>Ação combinada com o gerente</th><th style="width:31%">Apoio do regional</th></tr></thead><tbody>${ncs.map(function(i){
+    const ac=acaoDe(v,i.cod)||'A preencher', ap=apoioItem(v,i.cod);
+    return `<tr><td class="cod">${i.cod}</td><td><b>${esc(ac)}</b><div class="found"><span>Encontrado:</span> ${esc(v.obs[i.cod]||'Não conformidade registrada na visita.')}</div></td><td>${ap?esc(ap):'<span class="na">Não precisa</span>'}</td></tr>`;
   }).join('')}</tbody></table>`:'<p class="vazio">Nenhum item não conforme nesta visita.</p>';
+  const apoioBox=apoios.length?`<div class="regbox"><b>Precisa de alinhamento com o regional · ${apoios.length} item(ns)</b><ul>${apoios.map(function(i){ return `<li><b>${i.cod} · ${esc(i.titulo)}:</b> ${esc(apoioItem(v,i.cod))}</li>`; }).join('')}</ul></div>`:'';
 
   const html=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Ficha ${esc(l.nome)} · ${dataBR(v.data)}</title>
   <style>
@@ -1365,6 +1528,13 @@ function exportarFicha(id){
   tr.ncr td{background:#FFF6F6}
   .gal{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:4px}
   .gal.inl figure:only-child{grid-column:1/-1;width:74mm;margin:0 auto}
+  .found{font-size:8.4pt;color:#222;margin-top:4px;line-height:1.38}
+  .found span{font-weight:800;color:#002395;text-transform:uppercase;font-size:7pt;letter-spacing:.4px;margin-right:4px}
+  .na{color:#444;font-size:8.6pt}
+  .regbox{border:1px solid #E9BE00;background:#FFF9E5;border-radius:7px;padding:8px 11px;margin:6px 0 9px;break-inside:avoid}
+  .regbox>b{display:block;font-size:9.6pt;color:#5A4700;margin-bottom:4px}
+  .regbox ul{margin:0 0 0 14px;padding:0;font-size:9.2pt;line-height:1.4}
+  .regbox li{margin:3px 0;color:#000}
   figure{margin:0;border:1px solid #E3E9F3;border-radius:6px;overflow:hidden;break-inside:avoid}
   figure img{width:100%;height:auto;max-height:56mm;object-fit:contain;display:block;background:#F4F7FC}
   figcaption{font-size:8pt;color:#222;padding:4px 6px;background:#FAFBFE;line-height:1.3}
@@ -1400,7 +1570,8 @@ function exportarFicha(id){
   <h2>Checklist · ${CHECKLIST.length} itens em ${PILLARS.length} eixos</h2>
   ${blocos}
 
-  <h2>Plano de ação · itens não conformes</h2>
+  <h2>Ficha de avaliação · ações combinadas</h2>
+  ${apoioBox}
   ${plano}
 
   <div class="assin"><div>Gerente da loja · ${esc(v.gerente||l.gerente)}</div><div>Prevenção de Perdas · ${esc(v.auditor)}</div></div>
@@ -1446,6 +1617,147 @@ function cmGo(d){ CMI=Math.max(0,Math.min(CMS.length-1,CMI+d)); renderComite(); 
 function closeComite(){ q('#cm').classList.remove('open'); document.body.style.overflow=''; }
 
 /* ---------------- roteamento ---------------- */
+/* ===== Reunião: monta o PowerPoint no padrão V7 ===== */
+const rmMesPadrao=(()=>{const d=new Date(hoje.getFullYear(),hoje.getMonth()-1,1);return ymd(d).slice(0,7)})();
+const RM=Object.assign({tipo:'dir',reg:'R1',sel:[],per:'mes',mes:rmMesPadrao,emissao:ymd(hoje),meta:'0,70',d:{},msg:{},off:{},txt:''},(()=>{try{return JSON.parse(localStorage.getItem('dd_reuniao')||'{}')}catch(e){return {}}})());
+const rmSave=()=>{try{localStorage.setItem('dd_reuniao',JSON.stringify(RM))}catch(e){}};
+const pN=x=>{let s=String(x==null?'':x).replace(/[R$%\s]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=parseFloat(s);return isNaN(n)?null:n};
+const pF=n=>n==null?'—':n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const dBR=d=>String(d||'').split('-').reverse().join('/');
+const mesLbl=m=>MESES_L[+m.slice(5)-1]+'/'+m.slice(0,4);
+const dig=x=>String(x).replace(/\D/g,'');
+const rmRows=k=>String(RM.d[k]||'').split('\n').map(l=>l.split(/\t|;/).map(c=>c.trim())).filter(r=>r.length>1&&r.slice(1).some(c=>/\d/.test(c)));
+const SL=[
+ {id:'capa',t:['dir','reg'],n:'Capa',auto:1},
+ {id:'fin',t:['dir'],n:'Resultado financeiro da rede',d:'fin',h:'Regional | Quebra R$ | Quebra % | Inventário R$ | Descontos R$ | Rebaixa R$ | Consolidado R$ | Consolidado %. Inclua uma linha REDE.'},
+ {id:'mot',t:['dir'],n:'Composição da quebra por motivo',d:'mot',h:'Motivo | Quebra R$ | % da venda'},
+ {id:'val',t:['dir'],n:'Top itens de quebra por validade',d:'val',h:'Item | Qtd | Quebra R$ (opcional: Ação combinada | Regional)'},
+ {id:'rval',t:['reg'],n:'Análise dos top 10 por validade e ações',d:'val',h:'Item | Qtd | Quebra R$ | Ação combinada (opcional) | Regional (opcional)'},
+ {id:'for',t:['dir'],n:'Fornecedores com maior quebra',d:'for',h:'Fornecedor | Qtd | Quebra R$'},
+ {id:'lojas',t:['dir','reg'],n:'Resultado por loja',d:'lojas',h:'Regional | Loja | Quebra R$ | Quebra % | Descontos R$ | Rebaixa R$'},
+ {id:'reb',t:['reg'],n:'Avaliação de rebaixas',d:'lojas',h:'Usa a mesma tabela de lojas: Regional | Loja | Quebra R$ | Quebra % | Descontos R$ | Rebaixa R$'},
+ {id:'vres',t:['dir','reg'],n:'Resumo das visitas do mês',auto:1},
+ {id:'vrep',t:['dir'],n:'O que mais se repete nas visitas',auto:1},
+ {id:'vloj',t:['reg'],n:'Ficha de cada loja visitada, com fotos',auto:1},
+ {id:'comp',t:['dir','reg'],n:'Compromissos firmados',auto:1},
+ {id:'next',t:['dir','reg'],n:'Decisões e próximos passos',txt:1}];
+const RM_ORDER={dir:['capa','fin','mot','val','for','lojas','vres','vrep','comp','next'],reg:['capa','lojas','rval','reb','vres','vloj','comp','next']};
+function rmSelIni(){ if(!RM.sel||!RM.sel.length) RM.sel=LOJAS.filter(l=>l.regional===RM.reg).map(l=>l.id); }
+const rmTogLoja=id=>{rmSelIni();RM.sel=RM.sel.includes(id)?RM.sel.filter(x=>x!==id):RM.sel.concat(id);rmSave();render()};
+const rmTogReg=r=>{rmSelIni();const ids=LOJAS.filter(l=>l.regional===r).map(l=>l.id),tem=ids.every(i=>RM.sel.includes(i));RM.sel=tem?RM.sel.filter(i=>!ids.includes(i)):[...new Set(RM.sel.concat(ids))];rmSave();render()};
+const rmNorm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+function rmVis(){ rmSelIni(); return LOJAS.filter(l=>RM.tipo==='dir'||RM.sel.includes(l.id)).map(l=>{
+  const h=vis().filter(v=>v.lojaId===l.id).sort((a,b)=>a.data<b.data?1:-1);
+  const v=h.find(x=>String(x.data).slice(0,RM.per==='ano'?4:7)===RM.mes.slice(0,RM.per==='ano'?4:7)), a=v&&h.find(x=>x.data<v.data);
+  return {l,v,a,pend:v?CHECKLIST.filter(i=>v.itens[i.cod]==='NC'):[]}; }); }
+const rmSet=(k,v)=>{RM[k]=v;rmSave();render()}, rmD=(k,v)=>{RM.d[k]=v;rmSave()}, rmM=(k,v)=>{RM.msg[k]=v;rmSave()}, rmOff=k=>{RM.off[k]=!RM.off[k];rmSave();render()};
+function viewReuniao(){
+  if(!isAdmin()) return '<div class="top"><div><h1>Reunião</h1><p>Disponível para a coordenação.</p></div></div>';
+  const regs=[...new Set(LOJAS.map(l=>l.regional))], ms=[]; for(let y=2026;y<=2027;y++)for(let m=1;m<=12;m++)ms.push(y+'-'+String(m).padStart(2,'0'));
+  rmSelIni(); const sel=(k,o)=>`<select onchange="rmSet('${k}',this.value)">${o.map(([v,t])=>`<option value="${v}" ${RM[k]===v?'selected':''}>${t}</option>`).join('')}</select>`;
+  const vistos=new Set(), lst=SL.filter(x=>x.t.includes(RM.tipo)), rv=rmVis().filter(x=>x.v);
+  const itens=lst.map(x=>{ const dup=x.d&&vistos.has(x.d); const mostra=x.d&&!dup; if(x.d&&!dup)vistos.add(x.d);
+    const st=x.auto?'automático':x.txt?'texto livre':dup?'usa a tabela de resultado por loja':(rmRows(x.d).length?rmRows(x.d).length+' linhas':'cole os dados');
+    return `<details style="background:#fff;border:1px solid #dde3f0;border-radius:10px;margin-bottom:8px;padding:10px 12px"><summary style="cursor:pointer;display:flex;gap:10px;align-items:center"><input type="checkbox" ${RM.off[x.id]?'':'checked'} onclick="event.stopPropagation();rmOff('${x.id}')"><b style="flex:1">${x.n}</b><span style="font-size:12px;color:#567">${st}</span></summary>
+    ${mostra?`<p style="font-size:12px;color:#567">Colunas: ${x.h}<br>Copie do Excel e cole abaixo, sem o cabeçalho.</p><textarea rows="6" style="width:100%;font-size:13px" oninput="rmD('${x.d}',this.value)">${esc(RM.d[x.d]||'')}</textarea>`:''}
+    ${dup?`<p style="font-size:12px;color:#567">Usa a mesma tabela de <b>Resultado por loja</b> (Regional | Loja | Quebra R$ | Quebra % | Descontos R$ | Rebaixa R$). Role até aquela seção para colar ou editar.</p>`:''}
+    ${x.txt?`<textarea rows="5" style="width:100%" placeholder="Uma decisão ou ação por linha" oninput="RM.txt=this.value;rmSave()">${esc(RM.txt)}</textarea>`:''}
+    ${x.auto?'<p style="font-size:12px;color:#567">Montado com as visitas finalizadas do mês.</p>':''}
+    <input style="width:100%;margin-top:6px" placeholder="Mensagem-chave (opcional; se vazio, o texto é sugerido)" value="${esc(RM.msg[x.id]||'')}" oninput="rmM('${x.id}',this.value)"></details>`; }).join('');
+  return `<div class="top"><div><h1>Reunião</h1><p>Diretoria ou regional, no padrão da última reunião. Visitas, pendências, ações, compromissos e fotos entram automaticamente; financeiro você cola do Excel.</p></div><div class="right"><button class="btn btn-p" onclick="gerarPPT()">Gerar PowerPoint</button></div></div>
+  <div class="note" style="margin:-4px 0 12px;line-height:1.6"><b>Autopreenchimento:</b> as seções de visitas usam as visitas finalizadas do mês escolhido. As seções financeiras (resultado, motivos, top 10, fornecedores e lojas) vêm da tabela que você cola uma vez — os dados ficam salvos para a próxima reunião.</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px">
+   <label>Tipo de reunião${sel('tipo',[['dir','Diretoria'],['reg','Regional e suas lojas']])}</label>
+   <label>Período${sel('per',[['mes','Mês'],['ano','Ano acumulado']])}</label>
+   <label>Mês de referência${sel('mes',ms.map(m=>[m,mesLbl(m)]))}</label>
+   <label>Data de emissão<input type="date" value="${RM.emissao}" onchange="rmSet('emissao',this.value)"></label>
+   <label>Meta de quebra (%)<input value="${esc(RM.meta)}" onchange="rmSet('meta',this.value)"></label></div>
+  ${RM.tipo==='reg'?`<div style="background:#fff;border:1px solid #dde3f0;border-radius:10px;padding:10px 12px;margin-bottom:12px"><b>Lojas da reunião</b> <span style="font-size:12px;color:#567">(marque as regionais ou lojas que entram)</span>${regs.map(r=>`<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center"><button class="btn btn-sm" onclick="rmTogReg('${r}')">Regional ${dig(r)}</button>${LOJAS.filter(l=>l.regional===r).map(l=>`<label style="margin:0;white-space:nowrap"><input type="checkbox" ${RM.sel.includes(l.id)?'checked':''} onchange="rmTogLoja(${l.id})"> ${esc(l.nome)}</label>`).join('')}</div>`).join('')}</div>`:''}<p><b>${rv.length}</b> loja(s) selecionada(s) com visita em ${mesLbl(RM.mes)}. A capa e as fichas usam essas lojas.</p>${itens}`;
+}
+const rmPng=src=>/svg/.test(src)?new Promise(r=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.width||800;c.height=i.height||500;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/png'))};i.onerror=()=>r(null);i.src=src}):Promise.resolve(src);
+async function gerarPPT(){
+  if(!window.PptxGenJS){ toast('Biblioteca do PowerPoint não carregou. Verifique a internet.'); return; }
+  const P=new PptxGenJS(); P.layout='LAYOUT_WIDE'; let n=0; const logo=q('.brand img').src, sem=[];
+  const NAVY='002395',YEL='FFD100',ZEB='F0F4FF',F='Arial', mes=RM.per==='ano'?'acumulado de '+RM.mes.slice(0,4):mesLbl(RM.mes), M=(id,d)=>(RM.msg[id]||'').trim()||d;
+  const ex=vis().some(v=>v.ex);
+  const S=(t,sub,fonte)=>{ const s=P.addSlide(); n++;
+    s.addText('RELATÓRIO EXECUTIVO | PREVENÇÃO DE PERDAS',{x:.8,y:.5,w:10,h:.3,fontFace:F,fontSize:12,bold:true,color:NAVY});
+    s.addText(t,{x:.8,y:.8,w:11.3,h:.7,fontFace:F,fontSize:28,bold:true,color:NAVY,fit:'shrink'});
+    if(sub) s.addText(sub,{x:.8,y:1.5,w:11.3,h:.5,fontFace:F,fontSize:15,color:'000000',fit:'shrink'});
+    s.addImage({data:logo,x:12.2,y:.1,w:.8,h:.8}); s.addText(String(n),{x:12.2,y:7.15,w:.7,h:.2,fontFace:F,fontSize:9,color:'555555',align:'right'});
+    const ft=(fonte||'')+(ex&&/vis|comp|loj|rep/i.test(fonte||'')?' · contém dados de exemplo':''); if(ft) s.addText(ft,{x:.8,y:7.0,w:11.7,h:.2,fontFace:F,fontSize:9,color:'808080'}); return s; };
+  const bar=(s,y,t)=>{ s.addShape('rect',{x:.8,y,w:11.8,h:.5,fill:{color:YEL}}); s.addText(t,{x:1,y,w:11.5,h:.5,fontFace:F,fontSize:14,bold:true,color:NAVY,valign:'middle',fit:'shrink'}); };
+  const tab=(s,y,hd,rs,cw,o={})=>{ const k=11.8/cw.reduce((a,b)=>a+b,0), fs=o.fs||11, al=j=>(o.left||(o.leftCols&&o.leftCols.includes(j))||!j||(o.ll&&j===hd.length-1))?'left':'right';
+    s.addTable([hd.map((h,j)=>({text:h,options:{bold:true,color:'FFFFFF',fill:{color:NAVY},fontSize:fs,align:al(j)}}))].concat(rs.map((r,i)=>r.map((c,j)=>({text:String(c),options:{fill:{color:o.hi&&!i?YEL:(i%2?'FFFFFF':ZEB)},bold:!!(o.hi&&!i),align:al(j)}})))),
+     {x:.8,y,w:11.8,colW:cw.map(x=>x*k),fontFace:F,fontSize:fs,color:'222222',rowH:o.rh||.32,valign:'middle',border:{type:'none'}}); };
+  const sum=(r,c)=>r.reduce((a,x)=>a+(pN(x[c])||0),0), tot=(r,c)=>{const t=r.find(x=>/^total/i.test(x[0])); return t?pN(t[c]):sum(r.filter(x=>!/^total/i.test(x[0])),c)};
+  const rv=rmVis(), visit=rv.filter(x=>x.v), dir=RM.tipo==='dir', rn=[...new Set(LOJAS.filter(l=>RM.sel.includes(l.id)).map(l=>dig(l.regional)))].join(' + '), nomesSel=new Set(LOJAS.filter(l=>RM.sel.includes(l.id)).map(l=>rmNorm(l.nome)));
+  const ordem=RM_ORDER[RM.tipo]||RM_ORDER.dir;
+  for(const id of ordem){ const d=SL.find(x=>x.id===id); if(!d||RM.off[d.id]) continue;
+    const r=d.d?rmRows(d.d):[]; if(d.d&&!r.length){ sem.push(d.n); continue; }
+    if(d.id==='capa'){ const s=P.addSlide(); n++; s.addImage({data:logo,x:1.3,y:1.5,w:4.6,h:4.6}); s.addShape('rect',{x:7.3,y:1,w:.8,h:.1,fill:{color:YEL}});
+      s.addText('CONFIDENCIAL EXECUTIVO',{x:7.3,y:1.3,w:5.5,h:.3,fontFace:F,fontSize:12,bold:true,color:NAVY});
+      s.addText(dir?'RELATÓRIO\nEXECUTIVO\nPREVENÇÃO DE PERDAS':'RELATÓRIO\nREGIONAL '+rn+'\nPREVENÇÃO DE PERDAS',{x:7.3,y:1.8,w:5.8,h:2.4,fontFace:F,fontSize:38,bold:true,color:NAVY,valign:'top',fit:'shrink'});
+      s.addText(M('capa',dir?'Resultados, visitas às lojas e plano de ação de '+mes+'.':'Resultados, visitas e compromissos das lojas da Regional '+rn+' em '+mes+'.'),{x:7.3,y:4.3,w:5.4,h:.8,fontFace:F,fontSize:14,color:'333333'});
+      s.addShape('line',{x:7.3,y:5.3,w:5.6,h:0,line:{color:'C8D2EE',width:1}});
+      s.addText([{text:'Departamento de Perdas',options:{bold:true,breakLine:true}},{text:'Prevenção de Perdas'}],{x:7.3,y:5.5,w:3,h:.7,fontFace:F,fontSize:12,color:NAVY});
+      s.addText([{text:'DATA DE EMISSÃO',options:{fontSize:10,color:'808080',breakLine:true}},{text:dBR(RM.emissao),options:{bold:true}}],{x:10.4,y:5.5,w:2.6,h:.7,fontFace:F,fontSize:14,color:NAVY}); }
+    else if(d.id==='fin'){ const rede=r.find(x=>/^(rede|total)/i.test(x[0]))||r[r.length-1], pc=pN(rede[7]), meta=pN(RM.meta), df=pc==null||meta==null?null:pc-meta;
+      const s=S('RESULTADO FINANCEIRO | CONSOLIDADO DA REDE',M('fin',mes+' fechou em '+(rede[7]||'—')+(df==null?'':', '+pF(Math.abs(df))+' p.p. '+(df>0?'acima':'abaixo')+' da meta de '+RM.meta+'%')+'.'),'Valores em R$.');
+      tab(s,2.2,['REGIONAL','QUEBRA','QUEBRA %','INVENTÁRIO','DESCONTOS','REBAIXA','CONSOLIDADO','CONSOL. %'],r.map(x=>Array.from({length:8},(_,i)=>x[i]||'—')),[1.6,1.5,1,1.5,1.4,1.3,1.6,1.1],{rh:.42});
+      bar(s,6.1,'META: '+RM.meta+'%   |   DIFERENÇA: '+(df==null?'—':(df>0?'+':'−')+pF(Math.abs(df))+' p.p.')); }
+    else if(d.id==='mot'){ const lst=r.filter(x=>!/^total/i.test(x[0])), T=tot(r,1), top=lst.reduce((a,b)=>(pN(b[1])||0)>(pN(a[1])||0)?b:a,lst[0]);
+      const s=S('COMPOSIÇÃO DA QUEBRA: ONDE A PERDA NASCE',M('mot',lst.length+' motivos explicam 100% da quebra do mês.'),'Fonte: base de quebra do mês.');
+      tab(s,2.2,['MOTIVO','QUEBRA (R$)','% DA VENDA','% DA QUEBRA'],lst.map(x=>[x[0],x[1],x[2]||'—',pF((pN(x[1])||0)/T*100)+'%']).concat([['TOTAL','R$ '+pF(T),'','100,00%']]),[4,2.4,2.4,2.1],{hi:1,rh:.4});
+      bar(s,6.3,M('mot_b',top[0]+' concentra '+pF((pN(top[1])||0)/T*100)+'% da quebra do mês.')); }
+    else if(d.id==='val'){ const m=rmRows('mot').find(x=>/valid/i.test(x[0])), T=m?pN(m[1]):sum(r,2), s=S('TOP ITENS DE QUEBRA POR VALIDADE',M('val','R$ '+pF(sum(r,2))+' concentrados em '+r.length+' produtos.'),'Participação calculada sobre R$ '+pF(T)+' de quebra por validade.');
+      tab(s,2.1,['ITEM','QTD','QUEBRA (R$)','% DA QUEBRA POR VALIDADE'],r.slice(0,10).map(x=>[x[0],x[1],x[2],pF((pN(x[2])||0)/T*100)+'%']),[6.4,1.1,2.2,2.1],{hi:1,rh:.38}); }
+    else if(d.id==='for'){ const T=rmRows('mot').length?tot(rmRows('mot'),1):sum(r,2), s=S('CONCENTRAÇÃO DE PERDAS | FORNECEDORES',M('for','Onde a quebra se concentra e onde cabe ação conjunta.'),'Objetivo: transformar o ranking em acordo de prazo, ação e evidência com cada fornecedor.');
+      tab(s,2.2,['FORNECEDOR','QTD','QUEBRA (R$)','% DA QUEBRA'],r.slice(0,10).map(x=>[x[0],x[1],x[2],pF((pN(x[2])||0)/T*100)+'%']),[5.4,1.6,2.2,2],{hi:1,rh:.38});
+      const t3=r.slice(0,3); bar(s,6.3,t3.map(x=>x[0]).join(', ')+' somam R$ '+pF(sum(t3,2))+' — '+pF(sum(t3,2)/T*100)+'% da quebra.'); }
+    else if(d.id==='lojas'){ const l=r.filter(x=>!/^total/i.test(x[1])&&!/^total/i.test(x[0])&&(dir||nomesSel.has(rmNorm(x[1])))).sort((a,b)=>(pN(b[3])||0)-(pN(a[3])||0)); if(!l.length){ sem.push(d.n+' (nenhuma das lojas selecionadas nos dados)'); continue; }
+      const s=S(dir?'RESULTADO POR LOJA | REDE':'RESULTADO DAS LOJAS | REGIONAL '+rn,M('lojas','Lojas ordenadas pelo % de quebra, da maior para a menor.'),'Valores em R$.');
+      tab(s,2.1,['REGIONAL','LOJA','QUEBRA (R$)','QUEBRA %','DESCONTOS (R$)','REBAIXA (R$)'],l.map(x=>Array.from({length:6},(_,i)=>x[i]||'—')),[1.4,2.6,2,1.4,2.2,2.2],{hi:1,fs:l.length>12?9:11,rh:l.length>12?.27:.38,leftCols:[0,1]}); }
+    else if(d.id==='vres'){ const nm=visit.length?Math.round(visit.reduce((a,x)=>a+x.v.nota,0)/visit.length):null, pe=visit.reduce((a,x)=>a+x.pend.length,0), qm=visit.filter(x=>x.v.quebra!=null);
+      const s=S('RESUMO DAS VISITAS | '+mes.toUpperCase(),M('vres',visit.length+' de '+rv.length+' lojas visitadas; nota média '+(nm==null?'—':nm+'%')+' e '+pe+' pendências abertas.'),'Fonte: visitas finalizadas no sistema (checklist de '+CHECKLIST.length+' itens).');
+      [['LOJAS VISITADAS',visit.length+'/'+rv.length],['NOTA MÉDIA',nm==null?'—':nm+'%'],['QUEBRA MÉDIA NO DIA',qm.length?pF(qm.reduce((a,x)=>a+Number(x.v.quebra),0)/qm.length)+'%':'—'],['PENDÊNCIAS',String(pe)]].forEach((k,i)=>{ s.addShape('rect',{x:.8+i*3,y:2.1,w:2.8,h:.8,fill:{color:i==3?YEL:'EEF2FB'}}); s.addText(k[0],{x:.9+i*3,y:2.12,w:2.6,h:.3,fontFace:F,fontSize:11,bold:true,color:NAVY}); s.addText(k[1],{x:.9+i*3,y:2.4,w:2.6,h:.45,fontFace:F,fontSize:21,bold:true,color:'000000'}); });
+      const big=rv.length>10; tab(s,3.05,['LOJA','VISITA','NOTA','VARIAÇÃO','QUEBRA DIA','PEND.','COMPROMISSO'],rv.map(x=>x.v?[x.l.nome,dBR(x.v.data),x.v.nota+'%',x.a?((x.v.nota-x.a.nota>0?'+':'')+(x.v.nota-x.a.nota)+' p.p.'):'—',x.v.quebra==null?'—':pF(Number(x.v.quebra))+'%',x.pend.length,String(x.v.compromisso||'—').split('\n')[0].slice(0,70)]:[x.l.nome,'sem visita','—','—','—','—','—']),[1.8,1.1,.8,1.1,1.1,.7,5.2],{fs:big?8.5:11,rh:big?.21:.34,ll:1,leftCols:[0,1]}); }
+    else if(d.id==='vrep'){ const c={}; visit.forEach(x=>x.pend.forEach(i=>(c[i.cod]=c[i.cod]||[]).push(x.l.nome))); const k=Object.keys(c).sort((a,b)=>c[b].length-c[a].length).slice(0,6);
+      if(!k.length){ sem.push(d.n+' (sem pendências)'); continue; } const it=cod=>CHECKLIST.find(i=>i.cod===cod);
+      const s=S('O QUE MAIS SE REPETE NAS VISITAS',M('vrep',it(k[0]).titulo+' apareceu em '+c[k[0]].length+' loja(s) em '+mes+'.'),'Fonte: checklist das visitas finalizadas.');
+      tab(s,2.1,['ITEM NÃO CONFORME','LOJAS','QUEM','AÇÃO COMBINADA','REGIONAL'],k.map(z=>{const xr=visit.find(x=>x.v.itens[z]==='NC'),ac=xr?acaoDe(xr.v,z):AC[z],ap=xr?apoioItem(xr.v,z):'';return [it(z).titulo,c[z].length,c[z].slice(0,4).join(', ')+(c[z].length>4?'…':''),String(ac||AC[z]||'—').slice(0,130),ap?String(ap).slice(0,70):'—'];}),[2.8,.7,2.4,4.5,1.4],{left:1,rh:.55,fs:8.8}); }
+    else if(d.id==='rval'){ const lst=r.filter(x=>!/^total/i.test(x[0])).slice(0,10); if(!lst.length){ sem.push(d.n); continue; }
+      const acts=[]; visit.forEach(x=>CHECKLIST.filter(i=>i.cod==='PIS-04'&&x.v.itens[i.cod]==='NC').forEach(i=>{ const ac=acaoDe(x.v,i.cod); if(ac) acts.push({ac:ac,ap:apoioItem(x.v,i.cod)}); }));
+      const fb=acts[0]||{ac:AC['PIS-04']||'',ap:''};
+      const s=S('TOP 10 POR VALIDADE | AÇÕES | REGIONAL '+rn,M('rval','Os '+lst.length+' itens que mais pesaram na validade e o que foi combinado com as lojas.'),'Ação puxada da aba Ficha de Avaliação; edite lá para atualizar o slide.');
+      tab(s,2.1,['ITEM','QTD','QUEBRA (R$)','AÇÃO COMBINADA','REGIONAL'],lst.map(x=>[x[0],x[1]||'—',x[2]||'—',x[3]||fb.ac||'—',x[4]||fb.ap||'—']),[3.7,.8,1.7,4.2,1.4],{left:1,fs:8.8,rh:.38});
+      const comAcao=lst.filter(x=>x[3]).length; bar(s,6.65,comAcao?comAcao+' item(ns) com ação específica na tabela.':'Ação padrão de validade aplicada; ajuste item a item na aba Ficha de Avaliação.'); }
+    else if(d.id==='reb'){ const rows=r.filter(x=>!/^total/i.test(x[1])&&!/^total/i.test(x[0])&&(dir||nomesSel.has(rmNorm(x[1])))); if(!rows.length){ sem.push(d.n+' (sem linhas de lojas)'); continue; }
+      const l=rows.slice().sort((a,b)=>(pN(b[5])||0)-(pN(a[5])||0)), Tq=sum(l,2), Tr=sum(l,5), rt=Tq?Tr/Tq*100:null;
+      const s=S('AVALIAÇÃO DE REBAIXAS | REGIONAL '+rn,M('reb','R$ '+pF(Tr)+' de rebaixa contra R$ '+pF(Tq)+' de quebra'+(rt==null?'':'; rebaixa cobre '+pF(rt)+'% da quebra')+'.'),'Fonte: tabela de lojas. Rebaixa é ação preventiva; quebra é o resultado.');
+      tab(s,2.1,['LOJA','REBAIXA (R$)','QUEBRA (R$)','QUEBRA %','REBAIXA / QUEBRA','LEITURA'],l.map(x=>{const rr=pN(x[5]),qq=pN(x[2]),pc=qq?rr/qq*100:null;return [x[1],x[5]||'—',x[2]||'—',x[3]||'—',pc==null?'—':pF(pc)+'%',pc==null?'sem base':pc>=50?'cobre boa parte':pc>=20?'cobertura parcial':'cobertura baixa'];}),[2.3,1.8,1.8,1.2,1.8,2.9],{hi:1,fs:l.length>12?8.5:10,rh:l.length>12?.24:.34,leftCols:[0,5]});
+      bar(s,6.65,'Total rebaixa R$ '+pF(Tr)+' · '+(rt==null?'sem base':pF(rt)+'% da quebra')+'.'); }
+    else if(d.id==='vloj'){ if(!visit.length){ sem.push(d.n+' (sem visitas no mês)'); continue; }
+      for(const x of visit){ const v=x.v, s=S('LOJA '+x.l.nome.toUpperCase()+' | REGIONAL '+dig(x.l.regional),M('vloj_'+x.l.id,'Visita de '+dBR(v.data)+' · nota '+v.nota+'%'+(x.a?' ('+(v.nota-x.a.nota>=0?'+':'')+(v.nota-x.a.nota)+' p.p. vs. visita anterior)':'')+' · quebra no dia '+(v.quebra==null?'—':pF(Number(v.quebra))+'%')),'Gerente: '+(v.gerente||x.l.gerente)+(v.ex?' · exemplo':''));
+        const txt=x.pend.slice(0,5).map(i=>{const ac=acaoDe(v,i.cod),ap=apoioItem(v,i.cod);return {text:i.titulo+(ac?' — '+String(ac).slice(0,95):(v.obs[i.cod]?': '+String(v.obs[i.cod]).slice(0,90):''))+(ap?' [Regional: '+String(ap).slice(0,60)+']':''),options:{bullet:true,breakLine:true}};});
+        s.addText('PENDÊNCIAS ('+x.pend.length+')',{x:.8,y:2.1,w:5.4,h:.3,fontFace:F,fontSize:12,bold:true,color:NAVY});
+        s.addText(txt.length?txt:'Nenhuma pendência.',{x:.8,y:2.4,w:5.4,h:2.6,fontFace:F,fontSize:11,color:'222222',valign:'top',fit:'shrink'});
+        s.addShape('rect',{x:.8,y:5.1,w:5.4,h:1.7,fill:{color:'FFF7D8'}}); s.addText([{text:'COMPROMISSO FIRMADO',options:{bold:true,color:NAVY,breakLine:true}},{text:String(v.compromisso||'—').split('\n').reduce((r,l)=>r.join('\n').length+l.length<330?r.concat(l):r,[]).join('\n')}],{x:.9,y:5.15,w:5.2,h:1.6,fontFace:F,fontSize:10,color:'222222',valign:'top',fit:'shrink'});
+        const fo=[]; for(const i of x.pend) for(const f of fotosItem(v,i.cod)){ if(/^data:image\/(jpeg|png|svg)/.test(f.src)){ const d=await rmPng(f.src); if(d) fo.push({src:d,cap:i.titulo}); } }
+        fo.slice(0,4).forEach((f,i)=>{ const X=6.5+(i%2)*3.1, Y=2.1+Math.floor(i/2)*2.4; s.addImage({data:f.src,x:X,y:Y,w:3,h:1.9,sizing:{type:'contain',w:3,h:1.9}}); s.addText(f.cap,{x:X,y:Y+1.92,w:3,h:.35,fontFace:F,fontSize:9,color:'555555',align:'center',fit:'shrink'}); });
+        if(!fo.length) s.addText('Sem fotos anexadas nesta visita.',{x:6.5,y:3.2,w:6,h:.4,fontFace:F,fontSize:12,color:'808080'}); } }
+    else if(d.id==='comp'){ const c=visit.filter(x=>x.v.compromisso||x.pend.some(i=>acaoItem(x.v,i.cod))); if(!c.length){ sem.push(d.n+' (sem compromissos ou ações)'); continue; }
+      const s=S('COMPROMISSOS E AÇÕES COMBINADAS',M('comp',c.length+' loja(s) com compromisso ou ação para acompanhar até a próxima visita.'),'Fonte: visitas finalizadas em '+mes+'. Ações vêm da aba Ficha de Avaliação.');
+      tab(s,2.1,['LOJA','GERENTE','COMPROMISSO','AÇÕES COMBINADAS','REGIONAL'],c.slice(0,9).map(x=>{const acts=x.pend.map(i=>acaoDe(x.v,i.cod)).filter(Boolean).slice(0,3).join(' | '),regs=x.pend.map(i=>apoioItem(x.v,i.cod)).filter(Boolean).slice(0,2).join(' | ');return [x.l.nome,x.v.gerente||x.l.gerente,String(x.v.compromisso||'—').split('\n').slice(0,2).join(' · ').slice(0,150),acts.slice(0,190)||'—',regs.slice(0,90)||'—'];}),[1.5,1.3,3.8,3.7,1.5],{left:1,fs:8.3,rh:.42}); }
+    else if(d.id==='next'){ const L=RM.txt.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,8); if(!L.length){ sem.push(d.n); continue; }
+      const s=S('DECISÕES E PRÓXIMOS PASSOS',M('next','O que precisa ser decidido e acompanhado após esta reunião.'));
+      L.forEach((t,i)=>{ s.addShape('ellipse',{x:.9,y:2.2+i*.55,w:.38,h:.38,fill:{color:NAVY}}); s.addText(String(i+1),{x:.9,y:2.2+i*.55,w:.38,h:.38,fontFace:F,fontSize:12,bold:true,color:'FFFFFF',align:'center',valign:'middle'}); s.addText(t,{x:1.45,y:2.15+i*.55,w:11,h:.48,fontFace:F,fontSize:14,color:'222222',valign:'middle'}); }); }
+  }
+  const nome='Relatorio_'+(dir?'Diretoria':'Regional'+rn.replace(/ \+ /g,'-'))+'_'+RM.mes+'.pptx';
+  await P.writeFile({fileName:nome}); toast(sem.length?'Gerado sem: '+sem.join(', '):'PowerPoint gerado');
+}
+
+
 function go(v){ ST.view=v; render(); window.scrollTo({top:0}); }
 function render(){
   document.querySelectorAll('.nav button,.mnav button').forEach(b=>b.classList.toggle('act',b.dataset.view===ST.view));
@@ -1453,16 +1765,18 @@ function render(){
   let html='';
   if(ST.view==='visao') html=viewVisao();
   else if(ST.view==='visitas') html=viewVisitas();
+  else if(ST.view==='acoes') html=viewAcoes();
   else if(ST.view==='comparar') html=viewComparar();
   else if(ST.view==='controles') html=viewControles();
   else if(ST.view==='evidencias') html=viewEvidencias();
+  else if(ST.view==='reuniao') html=viewReuniao();
   const temEx=VISITAS.some(v=>v.ex);
   const temReal=VISITAS.some(v=>!v.ex);
   const aviso=(isAdmin()&&(temEx||!temReal))?`<div style="background:#FFF7D6;border:1px solid #E9BE00;border-radius:10px;padding:8px 12px;margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${temEx?(SHOWEX?'Há <b>dados de exemplo</b> nas lojas sem visita real.':'Exemplos ocultos.'):'Nenhuma visita registrada ainda.'} ${temEx?`<button class="btn btn-sm" onclick="SHOWEX=!SHOWEX;render()">${SHOWEX?'Ocultar exemplos':'Mostrar exemplos'}</button>`:''}<button class="btn btn-sm" onclick="carregarExemplos()">Carregar exemplos</button>${temEx?`<button class="btn btn-sm" style="color:#B3262D;border-color:#F6C9CC" onclick="apagarExemplos()">Apagar exemplos</button>`:''}</div>`:'';
   const dr=rascunhos();
   const draftAlert=(isAdmin()&&dr.length&&ST.view!=='visitas')?`<div class="draft-alert"><div><b>${dr.length} rascunho(s) aguardando conclusão</b><span>Começados no celular ou salvos sem finalizar. Revise e publique para liberar aos sócios e regionais.</span></div><button class="btn btn-sm btn-p" onclick="go('visitas')">Revisar e publicar</button></div>`:'';
   const ro=isAdmin()?'':`<div class="ro-strip"><b>Acesso ${perfilNome()}</b> · somente visitas publicadas${ACESSO.papel==='regional'?' da sua regional':''}. Rascunhos e edições ficam com a coordenação.</div>`;
-  main.innerHTML=filterBar()+draftAlert+ro+aviso+html;
+  main.innerHTML=(ST.view==='reuniao'?'':filterBar())+draftAlert+ro+aviso+html;
 }
 
 function backup(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify({v:VISITAS.filter(v=>!v.ex),f:UP,g:GER})],{type:'application/json'})); a.download='visitas_'+ymd(hoje)+'.json'; a.click(); }
@@ -1541,7 +1855,7 @@ try{
     var lojaEl=el('nvLoja'); if(!lojaEl) return null;
     var l=loja(Number(lojaEl.value)); if(!l) return null;
     var data=el('nvData')?el('nvData').value:''; if(!data) return null;
-    var itens=Object.assign({},NV.itens||{});
+    var itens=limparAcoesItens(Object.assign({},NV.itens||{}));
     var obs={};
     document.querySelectorAll('.obs-in').forEach(function(inp){
       var t=inp.value.trim(); if(t) obs[inp.dataset.cod]=t;
