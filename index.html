@@ -1621,6 +1621,7 @@ function closeComite(){ q('#cm').classList.remove('open'); document.body.style.o
 const rmMesPadrao=(()=>{const d=new Date(hoje.getFullYear(),hoje.getMonth()-1,1);return ymd(d).slice(0,7)})();
 const RM=Object.assign({tipo:'dir',reg:'R1',sel:[],per:'mes',mes:rmMesPadrao,ini:'',fim:'',emissao:ymd(hoje),meta:'0,70',d:{},msg:{},off:{},txt:'',import:null},(()=>{try{return JSON.parse(localStorage.getItem('dd_reuniao')||'{}')}catch(e){return {}}})());
 const rmSave=()=>{try{localStorage.setItem('dd_reuniao',JSON.stringify(RM))}catch(e){}};
+try{ if(RM.tipo==='dir'&&RM.off&&RM.off.vloj){ delete RM.off.vloj; rmSave(); } }catch(e){}
 const pN=x=>{let s=String(x==null?'':x).replace(/[R$%\s]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=parseFloat(s);return isNaN(n)?null:n};
 const pF=n=>n==null?'—':n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const dBR=d=>String(d||'').split('-').reverse().join('/');
@@ -1785,6 +1786,7 @@ async function gerarPPT(){
     if(rr.length===1) return doAno(rr[0].meses);
     if(rr.length>1){ const ms=doAno(rr[0].meses).map(x=>x.mes); return ms.map(m=>{ const o={mes:m}; ['venda','quebra','inventario','descontos','rebaixa','abatimento','validade','consolidado'].forEach(k=>o[k]=rr.reduce((a,x)=>a+(pN((x.meses.find(z=>z.mes===m)||{})[k])||0),0)); return o; }); }
     return []; };
+  if(dir&&RM.off&&RM.off.vloj){ delete RM.off.vloj; rmSave(); }
   for(const id of ordem){ const d=SL.find(x=>x.id===id); if(!d||RM.off[d.id]) continue;
     const r=d.d?rmRows(d.d):[]; if(d.d&&!r.length){ sem.push(d.n); continue; }
     if(d.id==='capa'){ const s=P.addSlide(); n++; s.background={color:'FFFFFF'};
