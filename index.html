@@ -557,7 +557,7 @@ const LOJAS=[
   {id:11,nome:'Perdizes',regional:'R3',gerente:'a informar'},
   {id:12,nome:'Pinheiros',regional:'R3',gerente:'a informar'},
   {id:13,nome:'Bandeirantes',regional:'R3',gerente:'a informar'},
-  {id:14,nome:'Santo Amaro',regional:'R3',gerente:'a informar'},
+  {id:14,nome:'Granja Julieta',regional:'R3',gerente:'a informar'},
   {id:15,nome:'Santa Catarina',regional:'R3',gerente:'a informar'},
   {id:16,nome:'São Vicente',regional:'R5',gerente:'a informar'}
 ];
@@ -1656,12 +1656,14 @@ function rmSelIni(){ if(RM.tipo==='dir'){ if(!RM.sel||!RM.sel.length) RM.sel=LOJ
 const rmTipo=v=>{RM.tipo=v;RM.sel=v==='dir'?LOJAS.map(l=>l.id):LOJAS.filter(l=>l.regional===RM.reg).map(l=>l.id);rmSave();render()};
 const rmTogLoja=id=>{rmSelIni();RM.sel=RM.sel.includes(id)?RM.sel.filter(x=>x!==id):RM.sel.concat(id);rmSave();render()};
 const rmTogReg=r=>{rmSelIni();const ids=LOJAS.filter(l=>l.regional===r).map(l=>l.id),tem=ids.every(i=>RM.sel.includes(i));RM.sel=tem?RM.sel.filter(i=>!ids.includes(i)):[...new Set(RM.sel.concat(ids))];rmSave();render()};
-const rmNorm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const RM_ALIAS={'santo amaro':'granja julieta'};
+const rmNorm=t=>{const n=String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();return RM_ALIAS[n]||n};
 function rmVis(){ rmSelIni(); return LOJAS.filter(l=>RM.tipo==='dir'||RM.sel.includes(l.id)).map(l=>{
   const h=vis().filter(v=>v.lojaId===l.id).sort((a,b)=>a.data<b.data?1:-1);
   const v=h.find(x=>rmNoPeriodo(x.data)), a=v&&h.find(x=>x.data<v.data);
   return {l,v,a,pend:v?CHECKLIST.filter(i=>v.itens[i.cod]==='NC'):[]}; }); }
 const rmSet=(k,v)=>{RM[k]=v;rmSave();render()}, rmD=(k,v)=>{RM.d[k]=v;rmSave()}, rmM=(k,v)=>{RM.msg[k]=v;rmSave()}, rmOff=k=>{RM.off[k]=!RM.off[k];rmSave();render()};
+function limparReuniao(){ if(!confirm('Limpar os dados preenchidos da reunião? As visitas do site serão mantidas.')) return; RM.d={}; RM.msg={}; RM.txt=''; RM.off={}; RM.import=null; RM.pack=null; rmSave(); render(); toast('Dados da reunião limpos. As visitas foram mantidas.'); }
 function viewReuniao(){
   if(!isAdmin()) return '<div class="top"><div><h1>Reunião</h1><p>Disponível para a coordenação.</p></div></div>';
   const regs=[...new Set(LOJAS.map(l=>l.regional))], ms=[]; for(let y=2026;y<=2027;y++)for(let m=1;m<=12;m++)ms.push(y+'-'+String(m).padStart(2,'0'));
@@ -1675,7 +1677,7 @@ function viewReuniao(){
     ${x.txt?`<textarea rows="5" style="width:100%" placeholder="Uma decisão ou ação por linha" oninput="RM.txt=this.value;rmSave()">${esc(RM.txt)}</textarea>`:''}
     ${x.auto?'<p style="font-size:12px;color:#567">Montado automaticamente com os dados importados e as visitas finalizadas.</p>':''}
     <input style="width:100%;margin-top:6px" placeholder="Mensagem-chave (opcional; se vazio, o texto é sugerido)" value="${esc(RM.msg[x.id]||'')}" oninput="rmM('${x.id}',this.value)"></details>`; }).join('');
-  return `<div class="top"><div><h1>Reunião</h1><p>Diretoria ou regional, no padrão da última reunião. Visitas, pendências, ações, compromissos e fotos entram automaticamente; financeiro vem do export do site de números ou de CSV colado.</p></div><div class="right"><input id="rmFile" type="file" accept=".json,application/json" style="display:none" onchange="if(this.files[0])importarReuniao(this.files[0]);this.value=''"><button class="btn" onclick="document.getElementById('rmFile').click()">Importar reunião</button><button class="btn btn-p" onclick="gerarPPT()">Gerar PowerPoint</button></div></div>
+  return `<div class="top"><div><h1>Reunião</h1><p>Diretoria ou regional, no padrão da última reunião. Visitas, pendências, ações, compromissos e fotos entram automaticamente; financeiro vem do export do site de números ou de CSV colado.</p></div><div class="right"><input id="rmFile" type="file" accept=".json,application/json" style="display:none" onchange="if(this.files[0])importarReuniao(this.files[0]);this.value=''"><button class="btn" onclick="limparReuniao()" style="color:#B3262D;border-color:#F6C9CC">Limpar dados</button><button class="btn" onclick="document.getElementById('rmFile').click()">Importar reunião</button><button class="btn btn-p" onclick="gerarPPT()">Gerar PowerPoint</button></div></div>
   <div class="note" style="margin:-4px 0 12px;line-height:1.6"><b>Como preencher:</b> no site de números, exporte a reunião e clique em <b>Importar reunião</b>. As tabelas financeiras vêm preenchidas e continuam editáveis; se preferir, ainda pode colar CSV em cada seção. As visitas usam as visitas finalizadas do período escolhido.</div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px">
    <label>Tipo de reunião<select onchange="rmTipo(this.value)"><option value="dir" ${RM.tipo==='dir'?'selected':''}>Diretoria</option><option value="reg" ${RM.tipo==='reg'?'selected':''}>Regional e suas lojas</option></select></label>
@@ -1697,9 +1699,10 @@ function importarReuniao(file){
       if(!pack.resultado||!pack.resultado.total) throw new Error('faltam os números do resultado');
       const brl=n=>Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
       const pct=n=>Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
-      const ab0=r=>{const c=(r.quebra||0)+(r.inventario||0)+(r.descontos||0)+(r.rebaixa||0);return [r.regional,brl(r.quebra),pct(r.quebra_pct),brl(r.inventario),brl(r.descontos),brl(r.rebaixa),brl(c),pct(r.venda?c/r.venda*100:0)];};
+      const ab0=r=>{const ab=Math.abs(pN(r.abatimento)||0), c=(r.quebra||0)+(r.inventario||0)+(r.descontos||0)+(r.rebaixa||0)-ab;return [r.regional,brl(r.quebra),pct(r.quebra_pct),brl(r.inventario),brl(r.descontos),brl(r.rebaixa),brl(ab?-ab:0),brl(c),pct(r.venda?c/r.venda*100:0)];};
       const regs=(pack.resultado.regionais||[]).map(ab0);
       const t=pack.resultado.total; regs.push(ab0(Object.assign({},t,{regional:pack.target==='regional'?'TOTAL':(t.regional||'REDE')})));
+      RM.d={}; RM.msg={}; RM.txt=''; RM.off={}; RM.import=null; RM.pack=null;
       RM.pack={period:pack.period,comp:pack.comparativo,regs:pack.resultado.regionais,lojas:pack.lojas,filtros:pack.filters,meta:pack.meta};
       const fl=pack.filters||{}, ft=['canais','motivos_quebra','motivos_desconto'].filter(k=>(fl[k]||[]).length).map(k=>k.replace('_',' ')+': '+fl[k].join(', ')).join(' | ');
       RM.d={fin:regs.map(r=>r.join('\t')).join('\n'),
@@ -1724,7 +1727,7 @@ function importarReuniao(file){
       }
       RM.import={nome:file.name,em:new Date().toLocaleString('pt-BR'),label:p.label||''};
       rmSave(); render();
-      toast('Reunião importada: '+regs.length+' linha(s) financeira(s), '+(pack.lojas||[]).length+' loja(s).'+(ft?' ATENÇÃO, o arquivo foi exportado com filtros: '+ft:''));
+      toast('Reunião importada: '+regs.length+' linha(s) financeira(s), '+(pack.lojas||[]).length+' loja(s). Mensagens e decisões anteriores foram limpas.'+(ft?' ATENÇÃO, o arquivo foi exportado com filtros: '+ft:''));
     }catch(e){ console.error(e); toast('Importação não concluída: '+e.message); }
   };
   rd.readAsText(file,'utf-8');
@@ -1744,36 +1747,34 @@ async function gerarPPT(){
     const ft=(fonte||'')+(ex&&/visit/i.test(fonte||'')?' · contém dados de exemplo':''); if(ft) s.addText(ft,{x:.8,y:7.0,w:11.7,h:.2,fontFace:F,fontSize:9,color:'808080'}); return s; };
   const bar=(s,y,t)=>{ y=Math.min(y,6.45); s.addShape('rect',{x:.8,y,w:11.8,h:.45,fill:{color:YEL}}); s.addText(t,{x:1,y,w:11.5,h:.45,fontFace:F,fontSize:14,bold:true,color:NAVY,valign:'middle',fit:'shrink'}); };
   // Desenha a tabela com retângulos e caixas de texto (sem a:tbl): o WPS abria os slides com tabela em branco.
-  const tab=(s,y,hd,rs,cw,o={})=>{ const W=o.w||11.8, X=o.x||.8, k=W/cw.reduce((a,b)=>a+b,0), fs=o.fs||11, rh=o.rh||.32, ws=cw.map(x=>x*k), al=j=>(o.left||(o.leftCols&&o.leftCols.includes(j))||!j||(o.ll&&j===hd.length-1))?'left':'right';
-    [hd].concat(rs).forEach((row,ri)=>{
-      const bg=ri===0?NAVY:(o.hi&&ri===1?YEL:((ri-1)%2? 'FFFFFF':ZEB));
-      s.addShape('rect',o.grid&&ri>0?{x:X,y:y+ri*rh,w:W,h:rh,fill:{color:bg},line:{color:'C8D2EE',width:.5}}:{x:X,y:y+ri*rh,w:W,h:rh,fill:{color:bg}});
+  const tab=(s,y,hd,rs,cw,o={})=>{ const X=o.x||.8, W=o.w||11.8, k=W/cw.reduce((a,b)=>a+b,0), ws=cw.map(x=>x*k), fs=o.fs||11, rh=o.rh||.32, al=j=>(o.left||(o.leftCols&&o.leftCols.includes(j))||!j||(o.ll&&j===hd.length-1))?'left':'right';
+    const linhas=[hd].concat(rs);
+    linhas.forEach((row,ri)=>{
+      const bg=ri===0?NAVY:(o.hi&&ri===1?YEL:((ri-1)%2?'FFFFFF':ZEB));
+      const rect={x:X,y:y+ri*rh,w:W,h:rh,fill:{color:bg}};
+      if(o.grid&&ri>0) rect.line={color:'C8D2EE',width:.5};
+      s.addShape('rect',rect);
       let x=X;
-      row.forEach((cell,j)=>{ const w=ws[j], ob=cell&&typeof cell==='object';
-        if(o.grid&&ri>0&&j>0) s.addShape('line',{x:x,y:y+ri*rh,w:0,h:rh,line:{color:'C8D2EE',width:.5}});
-        s.addText(String(ob?cell.t:cell),{x:x+.04,y:y+ri*rh,w:Math.max(.1,w-.14),h:rh,fontFace:F,fontSize:fs,bold:ri===0||(o.hi&&ri===1)||(ob&&!!cell.red),color:ri===0?'FFFFFF':(ob&&cell.red?'C0392B':'222222'),align:al(j),valign:'middle',margin:0,fit:'shrink'});
-        x+=w; });
+      row.forEach((cell,j)=>{
+        const ob=cell&&typeof cell==='object', txt=String(ob?cell.t:cell==null?'':cell), red=!!(ob&&cell.red), w=ws[j];
+        s.addText(txt,{x:x+.04,y:y+ri*rh,w:Math.max(.1,w-.08),h:rh,fontFace:F,fontSize:fs,bold:ri===0||(o.hi&&ri===1)||red,color:ri===0?'FFFFFF':(red?'C0392B':'222222'),align:al(j),valign:'middle',margin:0,fit:'shrink'});
+        x+=w;
+      });
     });
   };
   const sum=(r,c)=>r.reduce((a,x)=>a+(pN(x[c])||0),0), tot=(r,c)=>{const t=r.find(x=>/^total/i.test(x[0])); return t?pN(t[c]):sum(r.filter(x=>!/^total/i.test(x[0])),c)};
-  // Proteção: se uma versão antiga/colagem trouxe a base bruta para o campo financeiro, não desenha milhares de linhas.
   const rmFin=()=>rmRows('fin').filter(x=>x.length>=8&&/^(regional|rede|total)/i.test(x[0])&&!/^regional$/i.test(x[0])).slice(0,20);
   const rv=rmVis(), visit=rv.filter(x=>x.v), dir=RM.tipo==='dir', rn=[...new Set(LOJAS.filter(l=>RM.sel.includes(l.id)).map(l=>dig(l.regional)))].join(' + '), nomesSel=new Set(LOJAS.filter(l=>RM.sel.includes(l.id)).map(l=>rmNorm(l.nome))), regsSel=new Set(LOJAS.filter(l=>RM.sel.includes(l.id)).map(l=>dig(l.regional))), knownNomes=new Set(LOJAS.map(l=>rmNorm(l.nome)));
   // Em export regional, uma loja do financeiro pode não existir no cadastro de visitas (ex.: SANTO AMARO x GRANJA JULIETA).
   // Essas linhas entram pelo regional selecionado para o total financeiro não perder a loja.
   const incluiStore=x=>dir||nomesSel.has(rmNorm(x[1]))||(!knownNomes.has(rmNorm(x[1]))&&regsSel.has(dig(x[0])));
   const ordem=RM_ORDER[RM.tipo]||RM_ORDER.dir;
+  const pkMes=RM.pack&&RM.pack.period&&RM.pack.period.mode==='mes'?String(RM.pack.period.ini||'').slice(0,7):'';
+  if(pkMes&&RM.per==='mes'&&RM.mes!==pkMes){ toast('O financeiro importado é de '+mesLbl(pkMes)+'; o mês selecionado é '+mesLbl(RM.mes)+'. Importe o arquivo do mês ou use Limpar dados.'); return; }
   const PK=RM.pack||null, mAb=m=>mesLbl(m).slice(0,3)+'/'+m.slice(2,4), fimK=PK&&PK.period?String(PK.period.fim||PK.period.ini||'').slice(0,7):'';
   const doAno=ms=>ms.filter(x=>!fimK||(x.mes<=fimK&&x.mes.slice(0,4)===fimK.slice(0,4)));
   const serie=()=>PK&&PK.comp&&PK.comp.total?doAno(PK.comp.total.meses):[];
-  const chart=(s,tipo,labels,sets,y,h,x,w,cores,fmt)=>{ x=x||.8; w=w||11.8; cores=cores||[NAVY,YEL]; const fm=fmt==='#,##0'?(v=>v.toLocaleString('pt-BR',{maximumFractionDigits:0})):(v=>pF(v));
-    const vs=sets.reduce((a,z)=>a.concat(z[1]),[]), mx=Math.max(0,...vs), mn=Math.min(0,...vs), rg=(mx-mn)||1, ph=h-1.0, y0=y+.3+ph*mx/rg, gw=w/labels.length, bw=Math.min(.5,gw*.8/sets.length);
-    labels.forEach((lb,i)=>{ sets.forEach((z,k)=>{ const v=z[1][i], bh=Math.abs(v)/rg*ph, bx=x+i*gw+(gw-bw*sets.length)/2+k*bw, by=v>=0?y0-bh:y0;
-        s.addShape('rect',{x:bx,y:by,w:bw*.92,h:Math.max(bh,.01),fill:{color:cores[k]}});
-        s.addText(fm(v),{x:bx-.15,y:v>=0?by-.22:by+bh,w:bw+.3,h:.2,fontFace:F,fontSize:8,align:'center',color:'333333',margin:0}); });
-      s.addText(lb,{x:x+i*gw,y:y+h-.55,w:gw,h:.25,fontFace:F,fontSize:9,align:'center',color:'333333',margin:0}); });
-    s.addShape('line',{x:x,y:y0,w:w,h:0,line:{color:'9AA5C4',width:.75}});
-    sets.forEach((z,k)=>{ const lx=x+w/2-sets.length*1.4+k*2.8; s.addShape('rect',{x:lx,y:y+h-.2,w:.14,h:.14,fill:{color:cores[k]}}); s.addText(z[0],{x:lx+.2,y:y+h-.24,w:2.5,h:.22,fontFace:F,fontSize:10,color:'333333',margin:0}); }); };
+  const chart=(s,tipo,labels,sets,y,h,x,w,cores,fmt)=>s.addChart(tipo,sets.map(z=>({name:z[0],labels,values:z[1]})),{x:x||.8,y,w:w||11.8,h,chartColors:cores||[NAVY,YEL],showLegend:true,legendPos:'b',legendFontSize:11,showValue:true,dataLabelFontSize:9,dataLabelFormatCode:fmt||'0.00',catAxisLabelFontSize:10,valAxisLabelFontSize:9,valGridLine:{color:'E5E9F5',size:.5},barGapWidthPct:60});
   for(const id of ordem){ const d=SL.find(x=>x.id===id); if(!d||RM.off[d.id]) continue;
     const r=d.d?rmRows(d.d):[]; if(d.d&&!r.length){ sem.push(d.n); continue; }
     if(d.id==='capa'){ const s=P.addSlide(); n++; s.addImage({data:logo,x:1.3,y:1.5,w:4.6,h:4.6}); s.addShape('rect',{x:7.3,y:1,w:.8,h:.1,fill:{color:YEL}});
@@ -1783,8 +1784,8 @@ async function gerarPPT(){
       s.addShape('line',{x:7.3,y:5.3,w:5.6,h:0,line:{color:'C8D2EE',width:1}});
       s.addText([{text:'Departamento de Perdas',options:{bold:true,breakLine:true}},{text:'Prevenção de Perdas'}],{x:7.3,y:5.5,w:3,h:.7,fontFace:F,fontSize:12,color:NAVY});
       s.addText([{text:'DATA DE EMISSÃO',options:{fontSize:10,color:'808080',breakLine:true}},{text:dBR(RM.emissao),options:{bold:true}}],{x:10.4,y:5.5,w:2.6,h:.7,fontFace:F,fontSize:14,color:NAVY}); }
-    else if(d.id==='fin'){ const rf=rmFin(); if(!rf.length){ sem.push(d.n+' (tabela financeira ausente ou inválida; importe a reunião novamente)'); continue; } const rede=rf.find(x=>/^(rede|total)/i.test(x[0]))||rf[rf.length-1], hasAb=rf.some(x=>x.length>=9 && Math.abs(pN(x[6]))>.004), pi=rede.length>=9?8:7, pc=pN(rede[pi]), meta=pN(RM.meta), df=pc==null||meta==null?null:pc-meta;
-      const s=S(dir?'RESULTADO FINANCEIRO | CONSOLIDADO DA REDE':'RESULTADO FINANCEIRO | REGIONAL '+rn,M('fin',mes+' fechou em '+(rede[pi]||'—')+(df==null?'':', '+pF(Math.abs(df))+' p.p. '+(df>0?'acima':'abaixo')+' da meta de '+RM.meta+'%')+'.'),'Valores em R$. Consolidado sem abatimentos.');
+    else if(d.id==='fin'){ const rf=rmFin(); if(!rf.length){ sem.push(d.n+' (tabela financeira ausente ou inválida; importe a reunião novamente)'); continue; } const rede=rf.find(x=>/^(rede|total)/i.test(x[0]))||rf[rf.length-1], hasAb=rf.some(x=>x.length>=9), pi=rede.length>=9?8:7, pc=pN(rede[pi]), meta=pN(RM.meta), df=pc==null||meta==null?null:pc-meta;
+      const s=S(dir?'RESULTADO FINANCEIRO | CONSOLIDADO DA REDE':'RESULTADO FINANCEIRO | REGIONAL '+rn,M('fin',mes+' fechou em '+(rede[pi]||'—')+(df==null?'':', '+pF(Math.abs(df))+' p.p. '+(df>0?'acima':'abaixo')+' da meta de '+RM.meta+'%')+'.'),'Valores em R$. Consolidado líquido (abatimentos descontados).');
       const idx=hasAb?[0,1,2,3,4,5,6,7,8]:rede.length>=9?[0,1,2,3,4,5,7,8]:[0,1,2,3,4,5,6,7], hd=hasAb?['REGIONAL','QUEBRA','QUEBRA %','INVENTÁRIO','DESCONTOS','REBAIXA','ABATIMENTO','CONSOLIDADO','CONSOL. %']:['REGIONAL','QUEBRA','QUEBRA %','INVENTÁRIO','DESCONTOS','REBAIXA','CONSOLIDADO','CONSOL. %'];
       tab(s,2.2,hd,rf.map(x=>idx.map(i=>x[i]||'—')),hasAb?[1.4,1.25,.8,1.25,1.15,1.1,1.2,1.4,.9]:[1.6,1.5,1,1.5,1.4,1.3,1.6,1.1],{rh:.42,fs:hasAb?9:11});
       bar(s,6.1,'META: '+RM.meta+'%   |   DIFERENÇA: '+(df==null?'—':(df>0?'+':'−')+pF(Math.abs(df))+' p.p.')); }
@@ -1799,13 +1800,13 @@ async function gerarPPT(){
       const t3=r.slice(0,3); bar(s,6.3,t3.map(x=>x[0]).join(', ')+' somam R$ '+pF(sum(t3,2))+' — '+pF(sum(t3,2)/T*100)+'% da quebra.'); }
     else if(d.id==='evo'){ const ms=serie(); if(ms.length<2){ sem.push(d.n+' (exporte com o histórico do ano no site de números)'); continue; }
       const qp=ms.map(x=>x.quebra_pct); let st=0; for(let i=qp.length-1;i>0&&qp[i]>qp[i-1];i--) st++; const L=ms[ms.length-1];
-      const s=S('EVOLUÇÃO MENSAL | QUEBRA E CONSOLIDADO',M('evo',st>=2?'A quebra subiu '+st+' meses seguidos, de '+pF(qp[qp.length-1-st])+'% em '+mAb(ms[ms.length-1-st].mes)+' para '+pF(qp[qp.length-1])+'% em '+mAb(L.mes)+'.':mAb(L.mes)+' fechou em '+pF(L.consolidado_pct)+'% de consolidado e '+pF(L.quebra_pct)+'% de quebra.'),'Percentual sobre a venda do mês. Consolidado sem abatimentos.');
+      const s=S('EVOLUÇÃO MENSAL | QUEBRA E CONSOLIDADO',M('evo',st>=2?'A quebra subiu '+st+' meses seguidos, de '+pF(qp[qp.length-1-st])+'% em '+mAb(ms[ms.length-1-st].mes)+' para '+pF(qp[qp.length-1])+'% em '+mAb(L.mes)+'.':mAb(L.mes)+' fechou em '+pF(L.consolidado_pct)+'% de consolidado e '+pF(L.quebra_pct)+'% de quebra.'),'Percentual sobre a venda do mês. Consolidado líquido (abatimentos descontados).');
       chart(s,P.charts.BAR,ms.map(x=>mAb(x.mes)),[['Quebra % da venda',qp],['Consolidado % da venda',ms.map(x=>x.consolidado_pct)]],2.1,4.2);
       bar(s,6.45,M('evo_b','Meta: '+RM.meta+'% · '+mAb(L.mes)+': '+pF(L.consolidado_pct)+'% de consolidado.')); }
     else if(d.id==='rmed'){ const rg=PK&&PK.comp&&PK.comp.regionais; if(!rg||!rg.length){ sem.push(d.n+' (importe o arquivo da reunião)'); continue; }
       const rows=rg.map(g=>{ const ms=doAno(g.meses), L=ms[ms.length-1]; return L?{r:g.regional,m:L.consolidado_pct,a:g.media_ano_pct,df:L.consolidado_pct-g.media_ano_pct,mes:L.mes}:null; }).filter(Boolean);
       if(!rows.length){ sem.push(d.n); continue; } const w=rows.reduce((a,b)=>b.df>a.df?b:a,rows[0]);
-      const s=S('QUEBRA POR REGIONAL | '+mesLbl(rows[0].mes).toUpperCase()+' CONTRA A MÉDIA DO ANO',M('rmed',w.r+' está '+pF(Math.abs(w.df))+' p.p. '+(w.df>0?'acima':'abaixo')+' da própria média do ano.'),'Consolidado % da venda, sem abatimentos. Média do ano ponderada pela venda.');
+      const s=S('QUEBRA POR REGIONAL | '+mesLbl(rows[0].mes).toUpperCase()+' CONTRA A MÉDIA DO ANO',M('rmed',w.r+' está '+pF(Math.abs(w.df))+' p.p. '+(w.df>0?'acima':'abaixo')+' da própria média do ano.'),'Consolidado % da venda, líquido de abatimentos. Média do ano ponderada pela venda.');
       chart(s,P.charts.BAR,rows.map(x=>x.r),[['Mês',rows.map(x=>x.m)],['Média do ano',rows.map(x=>x.a)]],2.1,4,.8,6.2);
       tab(s,2.1,['REGIONAL','MÊS','MÉDIA DO ANO','DIFERENÇA'],rows.map(x=>[x.r,pF(x.m)+'%',pF(x.a)+'%',(x.df>0?'+':'−')+pF(Math.abs(x.df))+' p.p.']),[1.5,1,1.3,1.4],{x:7.2,w:5.4,rh:.45,fs:10}); }
     else if(d.id==='pad'){ const ms=serie(); if(ms.length<2||ms.every(x=>x.validade==null)){ sem.push(d.n+' (exporte de novo no site de números)'); continue; }
@@ -1844,7 +1845,7 @@ async function gerarPPT(){
     else if(d.id==='vres'){ const nm=visit.length?Math.round(visit.reduce((a,x)=>a+x.v.nota,0)/visit.length):null, pe=visit.reduce((a,x)=>a+x.pend.length,0), qm=visit.filter(x=>x.v.quebra!=null);
       const s=S('RESUMO DAS VISITAS | '+mes.toUpperCase(),M('vres',visit.length+' de '+rv.length+' '+(rv.length===1?'loja visitada':'lojas visitadas')+'; nota média '+(nm==null?'—':nm+'%')+' e '+pe+' '+(pe===1?'pendência aberta':'pendências abertas')+'.'),'Fonte: visitas finalizadas no sistema (checklist de '+CHECKLIST.length+' itens).');
       [['LOJAS VISITADAS',visit.length+'/'+rv.length],['NOTA MÉDIA',nm==null?'—':nm+'%'],['QUEBRA MÉDIA NO DIA',qm.length?pF(qm.reduce((a,x)=>a+Number(x.v.quebra),0)/qm.length)+'%':'—'],['PENDÊNCIAS',String(pe)]].forEach((k,i)=>{ s.addShape('rect',{x:.8+i*3,y:2.1,w:2.8,h:.8,fill:{color:i==3?YEL:'EEF2FB'}}); s.addText(k[0],{x:.9+i*3,y:2.12,w:2.6,h:.3,fontFace:F,fontSize:11,bold:true,color:NAVY}); s.addText(k[1],{x:.9+i*3,y:2.4,w:2.6,h:.45,fontFace:F,fontSize:21,bold:true,color:'000000'}); });
-      const big=rv.length>10; tab(s,3.05,['LOJA','VISITA','NOTA','VARIAÇÃO','QUEBRA DIA','PEND','COMPROMISSO'],rv.map(x=>x.v?[x.l.nome,dBR(x.v.data),x.v.nota+'%',x.a?((x.v.nota-x.a.nota>0?'+':'')+(x.v.nota-x.a.nota)+' p.p.'):'—',x.v.quebra==null?'—':pF(Number(x.v.quebra))+'%',x.pend.length,String(x.v.compromisso||'—').split('\n')[0].slice(0,70)]:[x.l.nome,'sem visita','—','—','—','—','—']),[1.8,1.05,.75,1.05,1.25,.95,4.95],{fs:big?8.5:11,rh:big?.21:.34,ll:1,leftCols:[0,1]}); }
+      const big=rv.length>10; tab(s,3.05,['LOJA','VISITA','NOTA','VARIAÇÃO','QUEBRA DIA','PEND.','COMPROMISSO'],rv.map(x=>x.v?[x.l.nome,dBR(x.v.data),x.v.nota+'%',x.a?((x.v.nota-x.a.nota>0?'+':'')+(x.v.nota-x.a.nota)+' p.p.'):'—',x.v.quebra==null?'—':pF(Number(x.v.quebra))+'%',x.pend.length,String(x.v.compromisso||'—').split('\n')[0].slice(0,70)]:[x.l.nome,'sem visita','—','—','—','—','—']),[1.8,1.05,.75,1.05,1.25,.8,5.1],{fs:big?8.5:11,rh:big?.21:.34,ll:1,leftCols:[0,1]}); }
     else if(d.id==='vrep'){ const c={}; visit.forEach(x=>x.pend.forEach(i=>(c[i.cod]=c[i.cod]||[]).push(x.l.nome))); const k=Object.keys(c).sort((a,b)=>c[b].length-c[a].length).slice(0,6);
       if(!k.length){ sem.push(d.n+' (sem pendências)'); continue; } const it=cod=>CHECKLIST.find(i=>i.cod===cod);
       const s=S('O QUE MAIS SE REPETE NAS VISITAS',M('vrep',it(k[0]).titulo+' apareceu em '+c[k[0]].length+' loja(s) em '+mes+'.'),'Fonte: checklist das visitas finalizadas.');
@@ -1858,7 +1859,7 @@ async function gerarPPT(){
     else if(d.id==='reb'){ const rows=r.filter(x=>!/^total/i.test(x[1])&&!/^total/i.test(x[0])&&incluiStore(x)); if(!rows.length){ sem.push(d.n+' (sem linhas de lojas)'); continue; }
       const l=rows.slice().sort((a,b)=>(pN(b[5])||0)-(pN(a[5])||0)), Tq=sum(l,2), Tr=sum(l,5), rt=Tq?Tr/Tq*100:null;
       const s=S('AVALIAÇÃO DE REBAIXAS | REGIONAL '+rn,M('reb','R$ '+pF(Tr)+' de rebaixa contra R$ '+pF(Tq)+' de quebra'+(rt==null?'':'; rebaixa cobre '+pF(rt)+'% da quebra')+'.'),'Fonte: tabela de lojas. Rebaixa é ação preventiva; quebra é o resultado.');
-      tab(s,2.1,['LOJA','REBAIXA (R$)','QUEBRA (R$)','QUEBRA %','REBAIXA/QUEBRA','LEITURA'],l.map(x=>{const rr=pN(x[5]),qq=pN(x[2]),pc=qq?rr/qq*100:null;return [x[1],x[5]||'—',x[2]||'—',x[3]||'—',pc==null?'—':pF(pc)+'%',pc==null?'sem base':pc>=50?'cobre boa parte':pc>=20?'cobertura parcial':'cobertura baixa'];}),[2.3,1.8,1.8,1.2,1.8,2.9],{hi:1,fs:l.length>12?8.5:10,rh:l.length>12?.24:.34,leftCols:[0,5]});
+      tab(s,2.1,['LOJA','REBAIXA (R$)','QUEBRA (R$)','QUEBRA %','REBAIXA / QUEBRA','LEITURA'],l.map(x=>{const rr=pN(x[5]),qq=pN(x[2]),pc=qq?rr/qq*100:null;return [x[1],x[5]||'—',x[2]||'—',x[3]||'—',pc==null?'—':pF(pc)+'%',pc==null?'sem base':pc>=50?'cobre boa parte':pc>=20?'cobertura parcial':'cobertura baixa'];}),[2.3,1.8,1.8,1.2,1.8,2.9],{hi:1,fs:l.length>12?8.5:10,rh:l.length>12?.24:.34,leftCols:[0,5]});
       bar(s,6.65,'Total rebaixa R$ '+pF(Tr)+' · '+(rt==null?'sem base':pF(rt)+'% da quebra')+'.'); }
     else if(d.id==='vloj'){ if(!visit.length){ sem.push(d.n+' (sem visitas no mês)'); continue; }
       for(const x of visit){ const v=x.v, s=S('LOJA '+x.l.nome.toUpperCase()+' | REGIONAL '+dig(x.l.regional),M('vloj_'+x.l.id,'Visita de '+dBR(v.data)+' · nota '+v.nota+'%'+(x.a?' ('+(v.nota-x.a.nota>=0?'+':'')+(v.nota-x.a.nota)+' p.p. vs. visita anterior)':'')+' · quebra no dia '+(v.quebra==null?'—':pF(Number(v.quebra))+'%')),'Gerente: '+(v.gerente||x.l.gerente)+(v.ex?' · exemplo':''));
