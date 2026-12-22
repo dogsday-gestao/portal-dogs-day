@@ -1631,7 +1631,7 @@ const dig=x=>String(x).replace(/\D/g,'');
 const rmRows=k=>String(RM.d[k]||'').split('\n').map(l=>l.split(/\t|;/).map(c=>c.trim())).filter(r=>r.length>1&&r.slice(1).some(c=>/\d/.test(c)));
 const SL=[
  {id:'capa',t:['dir','reg'],n:'Capa',auto:1},
- {id:'fin',t:['dir'],n:'Resultado financeiro da rede',d:'fin',h:'Regional | Quebra R$ | Quebra % | Inventário R$ | Descontos R$ | Rebaixa R$ | Abatimento R$ (opcional) | Consolidado R$ | Consolidado %. Inclua uma linha REDE.'},
+ {id:'fin',t:['dir','reg'],n:'Resultado financeiro',d:'fin',h:'Regional | Quebra R$ | Quebra % | Inventário R$ | Descontos R$ | Rebaixa R$ | Abatimento R$ (opcional) | Consolidado R$ | Consolidado %. Inclua uma linha REDE.'},
  {id:'mot',t:['dir'],n:'Composição da quebra por motivo',d:'mot',h:'Motivo | Quebra R$ | % da venda'},
  {id:'val',t:['dir'],n:'Top itens de quebra por validade',d:'val',h:'Item | Qtd | Quebra R$ (opcional: Ação combinada | Regional)'},
  {id:'rval',t:['reg'],n:'Análise dos top 10 por validade e ações',d:'val',h:'Item | Qtd | Quebra R$ | Ação combinada (opcional) | Regional (opcional)'},
@@ -1642,8 +1642,16 @@ const SL=[
  {id:'vrep',t:['dir'],n:'O que mais se repete nas visitas',auto:1},
  {id:'vloj',t:['reg'],n:'Ficha de cada loja visitada, com fotos',auto:1},
  {id:'comp',t:['dir','reg'],n:'Compromissos firmados',auto:1},
+ {id:'evo',t:['dir','reg'],n:'Evolução mensal da quebra',auto:1},
+ {id:'rmed',t:['dir'],n:'Quebra por regional contra a média do ano',auto:1},
+ {id:'pad',t:['dir'],n:'Padrão: rebaixa contra quebra por validade',auto:1},
+ {id:'dsc',t:['dir'],n:'Desconto sobre a venda por loja e regional',auto:1},
+ {id:'pior',t:['reg'],n:'Piores indicadores das lojas',auto:1},
+ {id:'plano',t:['reg'],n:'Plano de ação que cada loja traz',auto:1},
+ {id:'vresd',t:['dir'],n:'Resumo das visitas (sem expor lojas)',auto:1},
+ {id:'vrepd',t:['dir'],n:'O que mais se repete nas visitas (sem expor lojas)',auto:1},
  {id:'next',t:['dir','reg'],n:'Decisões e próximos passos',txt:1}];
-const RM_ORDER={dir:['capa','fin','mot','val','for','lojas','vres','vrep','comp','next'],reg:['capa','lojas','rval','reb','vres','vloj','comp','next']};
+const RM_ORDER={dir:['capa','fin','evo','mot','rmed','pad','val','for','dsc','vresd','vrepd','next'],reg:['capa','fin','evo','lojas','pior','rval','reb','vres','vloj','comp','plano','next']};
 function rmSelIni(){ if(RM.tipo==='dir'){ if(!RM.sel||!RM.sel.length) RM.sel=LOJAS.map(l=>l.id); return; } if(!RM.sel||!RM.sel.length) RM.sel=LOJAS.filter(l=>l.regional===RM.reg).map(l=>l.id); }
 const rmTipo=v=>{RM.tipo=v;RM.sel=v==='dir'?LOJAS.map(l=>l.id):LOJAS.filter(l=>l.regional===RM.reg).map(l=>l.id);rmSave();render()};
 const rmTogLoja=id=>{rmSelIni();RM.sel=RM.sel.includes(id)?RM.sel.filter(x=>x!==id):RM.sel.concat(id);rmSave();render()};
@@ -1658,14 +1666,14 @@ function viewReuniao(){
   if(!isAdmin()) return '<div class="top"><div><h1>Reunião</h1><p>Disponível para a coordenação.</p></div></div>';
   const regs=[...new Set(LOJAS.map(l=>l.regional))], ms=[]; for(let y=2026;y<=2027;y++)for(let m=1;m<=12;m++)ms.push(y+'-'+String(m).padStart(2,'0'));
   rmSelIni(); const sel=(k,o)=>`<select onchange="rmSet('${k}',this.value)">${o.map(([v,t])=>`<option value="${v}" ${RM[k]===v?'selected':''}>${t}</option>`).join('')}</select>`;
-  const vistos=new Set(), lst=SL.filter(x=>x.t.includes(RM.tipo)), rv=rmVis().filter(x=>x.v);
+  const vistos=new Set(), lst=(RM_ORDER[RM.tipo]||[]).map(id=>SL.find(x=>x.id===id)).filter(Boolean), rv=rmVis().filter(x=>x.v);
   const itens=lst.map(x=>{ const dup=x.d&&vistos.has(x.d); const mostra=x.d&&!dup; if(x.d&&!dup)vistos.add(x.d);
     const st=x.auto?'automático':x.txt?'texto livre':dup?'usa a tabela de resultado por loja':(rmRows(x.d).length?rmRows(x.d).length+' linhas':'cole os dados');
     return `<details style="background:#fff;border:1px solid #dde3f0;border-radius:10px;margin-bottom:8px;padding:10px 12px"><summary style="cursor:pointer;display:flex;gap:10px;align-items:center"><input type="checkbox" ${RM.off[x.id]?'':'checked'} onclick="event.stopPropagation();rmOff('${x.id}')"><b style="flex:1">${x.n}</b><span style="font-size:12px;color:#567">${st}</span></summary>
     ${mostra?`<p style="font-size:12px;color:#567">Colunas: ${x.h}<br>Copie do Excel e cole abaixo, sem o cabeçalho.</p><textarea rows="6" style="width:100%;font-size:13px" oninput="rmD('${x.d}',this.value)">${esc(RM.d[x.d]||'')}</textarea>`:''}
     ${dup?`<p style="font-size:12px;color:#567">Usa a mesma tabela de <b>Resultado por loja</b> (Regional | Loja | Quebra R$ | Quebra % | Descontos R$ | Rebaixa R$). Role até aquela seção para colar ou editar.</p>`:''}
     ${x.txt?`<textarea rows="5" style="width:100%" placeholder="Uma decisão ou ação por linha" oninput="RM.txt=this.value;rmSave()">${esc(RM.txt)}</textarea>`:''}
-    ${x.auto?'<p style="font-size:12px;color:#567">Montado com as visitas finalizadas do mês.</p>':''}
+    ${x.auto?'<p style="font-size:12px;color:#567">Montado automaticamente com os dados importados e as visitas finalizadas.</p>':''}
     <input style="width:100%;margin-top:6px" placeholder="Mensagem-chave (opcional; se vazio, o texto é sugerido)" value="${esc(RM.msg[x.id]||'')}" oninput="rmM('${x.id}',this.value)"></details>`; }).join('');
   return `<div class="top"><div><h1>Reunião</h1><p>Diretoria ou regional, no padrão da última reunião. Visitas, pendências, ações, compromissos e fotos entram automaticamente; financeiro vem do export do site de números ou de CSV colado.</p></div><div class="right"><input id="rmFile" type="file" accept=".json,application/json" style="display:none" onchange="if(this.files[0])importarReuniao(this.files[0]);this.value=''"><button class="btn" onclick="document.getElementById('rmFile').click()">Importar reunião</button><button class="btn btn-p" onclick="gerarPPT()">Gerar PowerPoint</button></div></div>
   <div class="note" style="margin:-4px 0 12px;line-height:1.6"><b>Como preencher:</b> no site de números, exporte a reunião e clique em <b>Importar reunião</b>. As tabelas financeiras vêm preenchidas e continuam editáveis; se preferir, ainda pode colar CSV em cada seção. As visitas usam as visitas finalizadas do período escolhido.</div>
@@ -1689,9 +1697,11 @@ function importarReuniao(file){
       if(!pack.resultado||!pack.resultado.total) throw new Error('faltam os números do resultado');
       const brl=n=>Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
       const pct=n=>Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
-      const regs=(pack.resultado.regionais||[]).map(r=>[r.regional,brl(r.quebra),pct(r.quebra_pct),brl(r.inventario),brl(r.descontos),brl(r.rebaixa),brl(r.abatimento),brl(r.consolidado),pct(r.consolidado_pct)]);
-      const t=pack.resultado.total;
-      regs.push([t.regional||'REDE',brl(t.quebra),pct(t.quebra_pct),brl(t.inventario),brl(t.descontos),brl(t.rebaixa),brl(t.abatimento),brl(t.consolidado),pct(t.consolidado_pct)]);
+      const ab0=r=>{const c=(r.quebra||0)+(r.inventario||0)+(r.descontos||0)+(r.rebaixa||0);return [r.regional,brl(r.quebra),pct(r.quebra_pct),brl(r.inventario),brl(r.descontos),brl(r.rebaixa),brl(c),pct(r.venda?c/r.venda*100:0)];};
+      const regs=(pack.resultado.regionais||[]).map(ab0);
+      const t=pack.resultado.total; regs.push(ab0(Object.assign({},t,{regional:pack.target==='regional'?'TOTAL':(t.regional||'REDE')})));
+      RM.pack={period:pack.period,comp:pack.comparativo,regs:pack.resultado.regionais,lojas:pack.lojas,filtros:pack.filters,meta:pack.meta};
+      const fl=pack.filters||{}, ft=['canais','motivos_quebra','motivos_desconto'].filter(k=>(fl[k]||[]).length).map(k=>k.replace('_',' ')+': '+fl[k].join(', ')).join(' | ');
       RM.d={fin:regs.map(r=>r.join('\t')).join('\n'),
         mot:(pack.motivos||[]).map(x=>[x.motivo,brl(x.quebra),pct(x.pct_venda)].join('\t')).join('\n'),
         val:(pack.top_validade||[]).map(x=>[x.item,String(x.qtd),brl(x.quebra)].join('\t')).join('\n'),
@@ -1714,7 +1724,7 @@ function importarReuniao(file){
       }
       RM.import={nome:file.name,em:new Date().toLocaleString('pt-BR'),label:p.label||''};
       rmSave(); render();
-      toast('Reunião importada: '+regs.length+' linha(s) financeira(s), '+(pack.lojas||[]).length+' loja(s).');
+      toast('Reunião importada: '+regs.length+' linha(s) financeira(s), '+(pack.lojas||[]).length+' loja(s).'+(ft?' ATENÇÃO, o arquivo foi exportado com filtros: '+ft:''));
     }catch(e){ console.error(e); toast('Importação não concluída: '+e.message); }
   };
   rd.readAsText(file,'utf-8');
@@ -1731,20 +1741,18 @@ async function gerarPPT(){
     s.addText(t,{x:.8,y:.8,w:11.3,h:.7,fontFace:F,fontSize:28,bold:true,color:NAVY,fit:'shrink'});
     if(sub) s.addText(sub,{x:.8,y:1.5,w:11.3,h:.5,fontFace:F,fontSize:15,color:'000000',fit:'shrink'});
     s.addImage({data:logo,x:12.2,y:.1,w:.8,h:.8}); s.addText(String(n),{x:12.2,y:7.15,w:.7,h:.2,fontFace:F,fontSize:9,color:'555555',align:'right'});
-    const ft=(fonte||'')+(ex&&/vis|comp|loj|rep/i.test(fonte||'')?' · contém dados de exemplo':''); if(ft) s.addText(ft,{x:.8,y:7.0,w:11.7,h:.2,fontFace:F,fontSize:9,color:'808080'}); return s; };
+    const ft=(fonte||'')+(ex&&/visit/i.test(fonte||'')?' · contém dados de exemplo':''); if(ft) s.addText(ft,{x:.8,y:7.0,w:11.7,h:.2,fontFace:F,fontSize:9,color:'808080'}); return s; };
   const bar=(s,y,t)=>{ y=Math.min(y,6.45); s.addShape('rect',{x:.8,y,w:11.8,h:.45,fill:{color:YEL}}); s.addText(t,{x:1,y,w:11.5,h:.45,fontFace:F,fontSize:14,bold:true,color:NAVY,valign:'middle',fit:'shrink'}); };
   // Desenha a tabela com retângulos e caixas de texto (sem a:tbl): o WPS abria os slides com tabela em branco.
-  const tab=(s,y,hd,rs,cw,o={})=>{ const k=11.8/cw.reduce((a,b)=>a+b,0), fs=o.fs||11, rh=o.rh||.32, ws=cw.map(x=>x*k), al=j=>(o.left||(o.leftCols&&o.leftCols.includes(j))||!j||(o.ll&&j===hd.length-1))?'left':'right';
-    const linhas=[hd].concat(rs);
-    linhas.forEach((row,ri)=>{
+  const tab=(s,y,hd,rs,cw,o={})=>{ const W=o.w||11.8, X=o.x||.8, k=W/cw.reduce((a,b)=>a+b,0), fs=o.fs||11, rh=o.rh||.32, ws=cw.map(x=>x*k), al=j=>(o.left||(o.leftCols&&o.leftCols.includes(j))||!j||(o.ll&&j===hd.length-1))?'left':'right';
+    [hd].concat(rs).forEach((row,ri)=>{
       const bg=ri===0?NAVY:(o.hi&&ri===1?YEL:((ri-1)%2? 'FFFFFF':ZEB));
-      s.addShape('rect',{x:.8,y:y+ri*rh,w:11.8,h:rh,fill:{color:bg}});
-      let x=.8;
-      row.forEach((cell,j)=>{
-        const w=ws[j];
-        s.addText(String(cell),{x:x+.04,y:y+ri*rh,w:Math.max(.1,w-.14),h:rh,fontFace:F,fontSize:fs,bold:ri===0||(o.hi&&ri===1),color:ri===0?'FFFFFF':'222222',align:al(j),valign:'middle',margin:0,fit:'shrink'});
-        x+=w;
-      });
+      s.addShape('rect',o.grid&&ri>0?{x:X,y:y+ri*rh,w:W,h:rh,fill:{color:bg},line:{color:'C8D2EE',width:.5}}:{x:X,y:y+ri*rh,w:W,h:rh,fill:{color:bg}});
+      let x=X;
+      row.forEach((cell,j)=>{ const w=ws[j], ob=cell&&typeof cell==='object';
+        if(o.grid&&ri>0&&j>0) s.addShape('line',{x:x,y:y+ri*rh,w:0,h:rh,line:{color:'C8D2EE',width:.5}});
+        s.addText(String(ob?cell.t:cell),{x:x+.04,y:y+ri*rh,w:Math.max(.1,w-.14),h:rh,fontFace:F,fontSize:fs,bold:ri===0||(o.hi&&ri===1)||(ob&&!!cell.red),color:ri===0?'FFFFFF':(ob&&cell.red?'C0392B':'222222'),align:al(j),valign:'middle',margin:0,fit:'shrink'});
+        x+=w; });
     });
   };
   const sum=(r,c)=>r.reduce((a,x)=>a+(pN(x[c])||0),0), tot=(r,c)=>{const t=r.find(x=>/^total/i.test(x[0])); return t?pN(t[c]):sum(r.filter(x=>!/^total/i.test(x[0])),c)};
@@ -1755,6 +1763,17 @@ async function gerarPPT(){
   // Essas linhas entram pelo regional selecionado para o total financeiro não perder a loja.
   const incluiStore=x=>dir||nomesSel.has(rmNorm(x[1]))||(!knownNomes.has(rmNorm(x[1]))&&regsSel.has(dig(x[0])));
   const ordem=RM_ORDER[RM.tipo]||RM_ORDER.dir;
+  const PK=RM.pack||null, mAb=m=>mesLbl(m).slice(0,3)+'/'+m.slice(2,4), fimK=PK&&PK.period?String(PK.period.fim||PK.period.ini||'').slice(0,7):'';
+  const doAno=ms=>ms.filter(x=>!fimK||(x.mes<=fimK&&x.mes.slice(0,4)===fimK.slice(0,4)));
+  const serie=()=>PK&&PK.comp&&PK.comp.total?doAno(PK.comp.total.meses):[];
+  const chart=(s,tipo,labels,sets,y,h,x,w,cores,fmt)=>{ x=x||.8; w=w||11.8; cores=cores||[NAVY,YEL]; const fm=fmt==='#,##0'?(v=>v.toLocaleString('pt-BR',{maximumFractionDigits:0})):(v=>pF(v));
+    const vs=sets.reduce((a,z)=>a.concat(z[1]),[]), mx=Math.max(0,...vs), mn=Math.min(0,...vs), rg=(mx-mn)||1, ph=h-1.0, y0=y+.3+ph*mx/rg, gw=w/labels.length, bw=Math.min(.5,gw*.8/sets.length);
+    labels.forEach((lb,i)=>{ sets.forEach((z,k)=>{ const v=z[1][i], bh=Math.abs(v)/rg*ph, bx=x+i*gw+(gw-bw*sets.length)/2+k*bw, by=v>=0?y0-bh:y0;
+        s.addShape('rect',{x:bx,y:by,w:bw*.92,h:Math.max(bh,.01),fill:{color:cores[k]}});
+        s.addText(fm(v),{x:bx-.15,y:v>=0?by-.22:by+bh,w:bw+.3,h:.2,fontFace:F,fontSize:8,align:'center',color:'333333',margin:0}); });
+      s.addText(lb,{x:x+i*gw,y:y+h-.55,w:gw,h:.25,fontFace:F,fontSize:9,align:'center',color:'333333',margin:0}); });
+    s.addShape('line',{x:x,y:y0,w:w,h:0,line:{color:'9AA5C4',width:.75}});
+    sets.forEach((z,k)=>{ const lx=x+w/2-sets.length*1.4+k*2.8; s.addShape('rect',{x:lx,y:y+h-.2,w:.14,h:.14,fill:{color:cores[k]}}); s.addText(z[0],{x:lx+.2,y:y+h-.24,w:2.5,h:.22,fontFace:F,fontSize:10,color:'333333',margin:0}); }); };
   for(const id of ordem){ const d=SL.find(x=>x.id===id); if(!d||RM.off[d.id]) continue;
     const r=d.d?rmRows(d.d):[]; if(d.d&&!r.length){ sem.push(d.n); continue; }
     if(d.id==='capa'){ const s=P.addSlide(); n++; s.addImage({data:logo,x:1.3,y:1.5,w:4.6,h:4.6}); s.addShape('rect',{x:7.3,y:1,w:.8,h:.1,fill:{color:YEL}});
@@ -1765,7 +1784,7 @@ async function gerarPPT(){
       s.addText([{text:'Departamento de Perdas',options:{bold:true,breakLine:true}},{text:'Prevenção de Perdas'}],{x:7.3,y:5.5,w:3,h:.7,fontFace:F,fontSize:12,color:NAVY});
       s.addText([{text:'DATA DE EMISSÃO',options:{fontSize:10,color:'808080',breakLine:true}},{text:dBR(RM.emissao),options:{bold:true}}],{x:10.4,y:5.5,w:2.6,h:.7,fontFace:F,fontSize:14,color:NAVY}); }
     else if(d.id==='fin'){ const rf=rmFin(); if(!rf.length){ sem.push(d.n+' (tabela financeira ausente ou inválida; importe a reunião novamente)'); continue; } const rede=rf.find(x=>/^(rede|total)/i.test(x[0]))||rf[rf.length-1], hasAb=rf.some(x=>x.length>=9 && Math.abs(pN(x[6]))>.004), pi=rede.length>=9?8:7, pc=pN(rede[pi]), meta=pN(RM.meta), df=pc==null||meta==null?null:pc-meta;
-      const s=S('RESULTADO FINANCEIRO | CONSOLIDADO DA REDE',M('fin',mes+' fechou em '+(rede[pi]||'—')+(df==null?'':', '+pF(Math.abs(df))+' p.p. '+(df>0?'acima':'abaixo')+' da meta de '+RM.meta+'%')+'.'),'Valores em R$.');
+      const s=S(dir?'RESULTADO FINANCEIRO | CONSOLIDADO DA REDE':'RESULTADO FINANCEIRO | REGIONAL '+rn,M('fin',mes+' fechou em '+(rede[pi]||'—')+(df==null?'':', '+pF(Math.abs(df))+' p.p. '+(df>0?'acima':'abaixo')+' da meta de '+RM.meta+'%')+'.'),'Valores em R$. Consolidado sem abatimentos.');
       const idx=hasAb?[0,1,2,3,4,5,6,7,8]:rede.length>=9?[0,1,2,3,4,5,7,8]:[0,1,2,3,4,5,6,7], hd=hasAb?['REGIONAL','QUEBRA','QUEBRA %','INVENTÁRIO','DESCONTOS','REBAIXA','ABATIMENTO','CONSOLIDADO','CONSOL. %']:['REGIONAL','QUEBRA','QUEBRA %','INVENTÁRIO','DESCONTOS','REBAIXA','CONSOLIDADO','CONSOL. %'];
       tab(s,2.2,hd,rf.map(x=>idx.map(i=>x[i]||'—')),hasAb?[1.4,1.25,.8,1.25,1.15,1.1,1.2,1.4,.9]:[1.6,1.5,1,1.5,1.4,1.3,1.6,1.1],{rh:.42,fs:hasAb?9:11});
       bar(s,6.1,'META: '+RM.meta+'%   |   DIFERENÇA: '+(df==null?'—':(df>0?'+':'−')+pF(Math.abs(df))+' p.p.')); }
@@ -1778,6 +1797,46 @@ async function gerarPPT(){
     else if(d.id==='for'){ const T=rmRows('mot').length?tot(rmRows('mot'),1):sum(r,2), s=S('CONCENTRAÇÃO DE PERDAS | FORNECEDORES',M('for','Onde a quebra se concentra e onde cabe ação conjunta.'),'Objetivo: transformar o ranking em acordo de prazo, ação e evidência com cada fornecedor.');
       tab(s,2.2,['FORNECEDOR','QTD','QUEBRA (R$)','% DA QUEBRA'],r.slice(0,10).map(x=>[x[0],x[1],x[2],pF((pN(x[2])||0)/T*100)+'%']),[5.4,1.6,2.2,2],{hi:1,rh:.34});
       const t3=r.slice(0,3); bar(s,6.3,t3.map(x=>x[0]).join(', ')+' somam R$ '+pF(sum(t3,2))+' — '+pF(sum(t3,2)/T*100)+'% da quebra.'); }
+    else if(d.id==='evo'){ const ms=serie(); if(ms.length<2){ sem.push(d.n+' (exporte com o histórico do ano no site de números)'); continue; }
+      const qp=ms.map(x=>x.quebra_pct); let st=0; for(let i=qp.length-1;i>0&&qp[i]>qp[i-1];i--) st++; const L=ms[ms.length-1];
+      const s=S('EVOLUÇÃO MENSAL | QUEBRA E CONSOLIDADO',M('evo',st>=2?'A quebra subiu '+st+' meses seguidos, de '+pF(qp[qp.length-1-st])+'% em '+mAb(ms[ms.length-1-st].mes)+' para '+pF(qp[qp.length-1])+'% em '+mAb(L.mes)+'.':mAb(L.mes)+' fechou em '+pF(L.consolidado_pct)+'% de consolidado e '+pF(L.quebra_pct)+'% de quebra.'),'Percentual sobre a venda do mês. Consolidado sem abatimentos.');
+      chart(s,P.charts.BAR,ms.map(x=>mAb(x.mes)),[['Quebra % da venda',qp],['Consolidado % da venda',ms.map(x=>x.consolidado_pct)]],2.1,4.2);
+      bar(s,6.45,M('evo_b','Meta: '+RM.meta+'% · '+mAb(L.mes)+': '+pF(L.consolidado_pct)+'% de consolidado.')); }
+    else if(d.id==='rmed'){ const rg=PK&&PK.comp&&PK.comp.regionais; if(!rg||!rg.length){ sem.push(d.n+' (importe o arquivo da reunião)'); continue; }
+      const rows=rg.map(g=>{ const ms=doAno(g.meses), L=ms[ms.length-1]; return L?{r:g.regional,m:L.consolidado_pct,a:g.media_ano_pct,df:L.consolidado_pct-g.media_ano_pct,mes:L.mes}:null; }).filter(Boolean);
+      if(!rows.length){ sem.push(d.n); continue; } const w=rows.reduce((a,b)=>b.df>a.df?b:a,rows[0]);
+      const s=S('QUEBRA POR REGIONAL | '+mesLbl(rows[0].mes).toUpperCase()+' CONTRA A MÉDIA DO ANO',M('rmed',w.r+' está '+pF(Math.abs(w.df))+' p.p. '+(w.df>0?'acima':'abaixo')+' da própria média do ano.'),'Consolidado % da venda, sem abatimentos. Média do ano ponderada pela venda.');
+      chart(s,P.charts.BAR,rows.map(x=>x.r),[['Mês',rows.map(x=>x.m)],['Média do ano',rows.map(x=>x.a)]],2.1,4,.8,6.2);
+      tab(s,2.1,['REGIONAL','MÊS','MÉDIA DO ANO','DIFERENÇA'],rows.map(x=>[x.r,pF(x.m)+'%',pF(x.a)+'%',(x.df>0?'+':'−')+pF(Math.abs(x.df))+' p.p.']),[1.5,1,1.3,1.4],{x:7.2,w:5.4,rh:.45,fs:10}); }
+    else if(d.id==='pad'){ const ms=serie(); if(ms.length<2||ms.every(x=>x.validade==null)){ sem.push(d.n+' (exporte de novo no site de números)'); continue; }
+      const L=ms[ms.length-1], an=ms.slice(0,-1), av=k=>an.reduce((a,x)=>a+(x[k]||0),0)/an.length, ch=(a,b)=>b?(a/b-1)*100:0, cr=ch(L.rebaixa,av('rebaixa')), cv=ch(L.validade,av('validade'));
+      const s=S('O PADRÃO | REBAIXA CONTRA QUEBRA POR VALIDADE',M('pad',mAb(L.mes)+': rebaixa '+(cr>=0?'+':'−')+pF(Math.abs(cr))+'% e quebra por validade '+(cv>=0?'+':'−')+pF(Math.abs(cv))+'% contra a média dos meses anteriores.'),'Valores em R$ por mês.');
+      chart(s,P.charts.BAR,ms.map(x=>mAb(x.mes)),[['Rebaixa (R$)',ms.map(x=>x.rebaixa)],['Quebra por validade (R$)',ms.map(x=>x.validade)]],2.1,4.2,.8,11.8,[NAVY,'E0463A'],'#,##0');
+      bar(s,6.45,M('pad_b',cr<0&&cv>0?'A ação preventiva caiu e o vencimento subiu.':cr>=0&&cv<=0?'Mais rebaixa e menos quebra por vencimento: a ação preventiva está funcionando.':'Acompanhar rebaixa e validade juntas.')); }
+    else if(d.id==='dsc'){ const rg=PK&&PK.regs, lj=PK&&PK.lojas; if(!rg||!lj||lj.every(x=>x.desc_total==null)){ sem.push(d.n+' (exporte de novo no site de números)'); continue; }
+      const pr=x=>x.venda?x.desc_total/x.venda*100:0;
+      const s=S('DESCONTO SOBRE A VENDA | POR LOJA E REGIONAL',M('dsc','Todos os descontos do PDV sobre a venda, por regional e por loja.'),'Fonte: base de descontos do PDV (todos os motivos).');
+      tab(s,2.1,['REGIONAL','DESCONTO (R$)','% VENDA'],rg.map(x=>[x.regional,'R$ '+pF(x.desc_total),pF(pr(x))+'%']),[1.6,1.6,1],{x:.8,w:4.4,rh:.4,fs:10});
+      tab(s,2.1,['LOJA','REGIONAL','DESCONTO (R$)','% VENDA'],lj.slice().sort((a,b)=>pr(b)-pr(a)).slice(0,12).map(x=>[x.loja,x.regional,'R$ '+pF(x.desc_total),pF(pr(x))+'%']),[2,1.4,1.6,1],{x:5.5,w:7.1,rh:.36,fs:10,hi:1,leftCols:[0,1]}); }
+    else if(d.id==='pior'){ const lj=(PK&&PK.lojas||[]).filter(x=>incluiStore([x.regional,x.loja])); if(!lj.length){ sem.push(d.n+' (importe o arquivo da reunião)'); continue; }
+      const f=[x=>x.quebra_pct,x=>x.consolidado_pct,x=>x.venda?x.desc_total/x.venda*100:0,x=>x.quebra?-x.rebaixa/x.quebra:0];
+      const pior=f.map(g=>new Set(lj.slice().sort((a,b)=>g(b)-g(a)).slice(0,3).map(x=>x.loja))), nq=x=>pior.filter(p=>p.has(x.loja)).length;
+      const nota=nm=>{const z=rv.find(y=>rmNorm(y.l.nome)===rmNorm(nm));return z&&z.v?z.v.nota+'%':'—';}, c=(i,x,t)=>pior[i].has(x.loja)?{t:t,red:1}:t;
+      const rk=lj.slice().sort((a,b)=>nq(b)-nq(a)||b.consolidado_pct-a.consolidado_pct);
+      const s=S('PIORES INDICADORES | REGIONAL '+rn,M('pior',rk[0].loja+' está entre as 3 piores em '+nq(rk[0])+' de 4 indicadores.'),'Em vermelho: as 3 piores lojas de cada indicador. Cobertura = rebaixa sobre a quebra.');
+      tab(s,2.1,['LOJA','QUEBRA %','CONSOLIDADO %','DESCONTO / VENDA','REBAIXA / QUEBRA','NOTA DA VISITA'],rk.map(x=>[x.loja,c(0,x,pF(x.quebra_pct)+'%'),c(1,x,pF(x.consolidado_pct)+'%'),c(2,x,pF(f[2](x))+'%'),c(3,x,x.quebra?pF(x.rebaixa/x.quebra*100)+'%':'—'),nota(x.loja)]),[2.4,1.5,1.7,1.8,1.8,1.5],{rh:.4,leftCols:[0]}); }
+    else if(d.id==='plano'){ const lj=(PK&&PK.lojas||[]).filter(x=>incluiStore([x.regional,x.loja])).sort((a,b)=>b.consolidado_pct-a.consolidado_pct).slice(0,10); const base=lj.length?lj:rv.map(x=>({loja:x.l.nome}));
+      const s=S('PLANO DE AÇÃO | O QUE CADA LOJA TRAZ',M('plano','Cada gerente traz a ação, o responsável e o prazo para os pontos abaixo.'),'Pontos pré-preenchidos com os indicadores e as visitas; ação, responsável e prazo são definidos na reunião.');
+      tab(s,2.1,['LOJA','PONTO A TRATAR','AÇÃO','RESPONSÁVEL','PRAZO'],base.map(x=>{ const z=rv.find(y=>rmNorm(y.l.nome)===rmNorm(x.loja)), p=z&&z.pend[0]?z.pend[0].titulo:'', qq=x.quebra_pct!=null?'Quebra '+pF(x.quebra_pct)+'%':''; return [x.loja,[qq,p].filter(Boolean).join(' · ')||'—','','','']; }),[1.8,3.8,3.2,1.6,1.4],{left:1,fs:10,rh:.5,grid:1}); }
+    else if(d.id==='vresd'){ if(!visit.length){ sem.push(d.n+' (sem visitas no mês)'); continue; }
+      const nm=Math.round(visit.reduce((a,x)=>a+x.v.nota,0)/visit.length), pe=visit.reduce((a,x)=>a+x.pend.length,0), g={};
+      rv.forEach(x=>{ const k='Regional '+dig(x.l.regional), o=g[k]=g[k]||{n:0,v:0,nt:0,p:0}; o.n++; if(x.v){ o.v++; o.nt+=x.v.nota; o.p+=x.pend.length; } });
+      const s=S('RESUMO DAS VISITAS | '+mes.toUpperCase(),M('vresd',visit.length+' de '+rv.length+' lojas visitadas; nota média '+nm+'% e '+pe+' pendências abertas.'),'Visão consolidada por regional; o detalhe por loja é tratado nas reuniões regionais.');
+      [['LOJAS VISITADAS',visit.length+'/'+rv.length],['NOTA MÉDIA',nm+'%'],['PENDÊNCIAS',String(pe)]].forEach((k,i)=>{ s.addShape('rect',{x:.8+i*3,y:2.1,w:2.8,h:.8,fill:{color:i==2?YEL:'EEF2FB'}}); s.addText(k[0],{x:.9+i*3,y:2.12,w:2.6,h:.3,fontFace:F,fontSize:11,bold:true,color:NAVY}); s.addText(k[1],{x:.9+i*3,y:2.4,w:2.6,h:.45,fontFace:F,fontSize:21,bold:true,color:'000000'}); });
+      tab(s,3.2,['REGIONAL','LOJAS VISITADAS','NOTA MÉDIA','PENDÊNCIAS'],Object.entries(g).sort().map(([k,o])=>[k,o.v+'/'+o.n,o.v?Math.round(o.nt/o.v)+'%':'—',o.p]),[2,1.6,1.4,1.4],{rh:.4}); }
+    else if(d.id==='vrepd'){ const c={}; visit.forEach(x=>x.pend.forEach(i=>c[i.cod]=(c[i.cod]||0)+1)); const k=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,6); if(!k.length){ sem.push(d.n+' (sem pendências)'); continue; } const it=cod=>CHECKLIST.find(i=>i.cod===cod);
+      const s=S('O QUE MAIS SE REPETE NAS VISITAS',M('vrepd',it(k[0]).titulo+' apareceu em '+c[k[0]]+' de '+visit.length+' lojas visitadas.'),'Fonte: checklist das visitas finalizadas. Sem identificar lojas.');
+      tab(s,2.2,['ITEM NÃO CONFORME','LOJAS','% DAS VISITADAS','AÇÃO PADRÃO'],k.map(z=>[it(z).titulo,c[z],Math.round(c[z]/visit.length*100)+'%',AC[z]||'']),[3.6,.9,1.5,5.8],{left:1,rh:.55,fs:10}); }
     else if(d.id==='lojas'){ const l=r.filter(x=>!/^total/i.test(x[1])&&!/^total/i.test(x[0])&&incluiStore(x)).sort((a,b)=>(pN(b[3])||0)-(pN(a[3])||0)); if(!l.length){ sem.push(d.n+' (nenhuma das lojas selecionadas nos dados)'); continue; }
       const ft=rmFin().find(x=>/^(rede|total)/i.test(x[0])), fq=ft?pN(ft[1]):null, fc=ft?pN(ft[ft.length>=9?7:6]):null;
       const s=S(dir?'RESULTADO POR LOJA | REDE':'RESULTADO DAS LOJAS | REGIONAL '+rn,M('lojas','Lojas ordenadas pelo % de quebra, da maior para a menor.'+(dir?'':' Total: R$ '+(fq==null?'—':pF(fq))+' de quebra e R$ '+(fc==null?'—':pF(fc))+' consolidado.')),'Valores em R$.');
@@ -1792,10 +1851,10 @@ async function gerarPPT(){
       tab(s,2.1,['ITEM NÃO CONFORME','LOJAS','QUEM','AÇÃO COMBINADA','REGIONAL'],k.map(z=>{const xr=visit.find(x=>x.v.itens[z]==='NC'),ac=xr?acaoDe(xr.v,z):AC[z],ap=xr?apoioItem(xr.v,z):'';return [it(z).titulo,c[z].length,c[z].slice(0,4).join(', ')+(c[z].length>4?'…':''),String(ac||AC[z]||'—').slice(0,130),ap?String(ap).slice(0,70):'—'];}),[2.8,.7,2.4,4.5,1.4],{left:1,rh:.55,fs:8.8}); }
     else if(d.id==='rval'){ const lst=r.filter(x=>!/^total/i.test(x[0])).slice(0,10); if(!lst.length){ sem.push(d.n); continue; }
       const acts=[]; visit.forEach(x=>CHECKLIST.filter(i=>i.cod==='PIS-04'&&x.v.itens[i.cod]==='NC').forEach(i=>{ const ac=acaoDe(x.v,i.cod); if(ac) acts.push({ac:ac,ap:apoioItem(x.v,i.cod)}); }));
-      const fb=acts[0]||{ac:AC['PIS-04']||'',ap:''};
+      const fb=acts[0]||{ac:'',ap:''};
       const s=S('TOP 10 POR VALIDADE | AÇÕES | REGIONAL '+rn,M('rval','Os '+lst.length+' itens que mais pesaram na validade e o que foi combinado com as lojas.'),'Ação puxada da aba Ficha de Avaliação; edite lá para atualizar o slide.');
-      tab(s,2.1,['ITEM','QTD','QUEBRA (R$)','AÇÃO COMBINADA','REGIONAL'],lst.map(x=>[x[0],x[1]||'—',x[2]||'—',String(x[3]||fb.ac||'—').slice(0,95),String(x[4]||fb.ap||'—').slice(0,55)]),[3.6,.8,1.7,4.3,1.4],{left:1,fs:8.3,rh:.38});
-      const comAcao=lst.filter(x=>x[3]).length; bar(s,6.65,comAcao?comAcao+' item(ns) com ação específica na tabela.':'Ação padrão de validade aplicada; ajuste item a item na aba Ficha de Avaliação.'); }
+      tab(s,2.1,['ITEM','QTD','QUEBRA (R$)','AÇÃO COMBINADA','REGIONAL'],lst.map(x=>[x[0],x[1]||'—',x[2]||'—',String(x[3]||fb.ac||'a definir').slice(0,95),String(x[4]||fb.ap||'—').slice(0,55)]),[3.6,.8,1.7,4.3,1.4],{left:1,fs:8.3,rh:.38});
+      const comAcao=lst.filter(x=>x[3]).length; bar(s,6.65,comAcao?comAcao+' item(ns) com ação específica na tabela.':'Ação por item a definir com cada loja.'); }
     else if(d.id==='reb'){ const rows=r.filter(x=>!/^total/i.test(x[1])&&!/^total/i.test(x[0])&&incluiStore(x)); if(!rows.length){ sem.push(d.n+' (sem linhas de lojas)'); continue; }
       const l=rows.slice().sort((a,b)=>(pN(b[5])||0)-(pN(a[5])||0)), Tq=sum(l,2), Tr=sum(l,5), rt=Tq?Tr/Tq*100:null;
       const s=S('AVALIAÇÃO DE REBAIXAS | REGIONAL '+rn,M('reb','R$ '+pF(Tr)+' de rebaixa contra R$ '+pF(Tq)+' de quebra'+(rt==null?'':'; rebaixa cobre '+pF(rt)+'% da quebra')+'.'),'Fonte: tabela de lojas. Rebaixa é ação preventiva; quebra é o resultado.');
