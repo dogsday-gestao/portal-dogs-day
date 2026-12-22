@@ -1748,6 +1748,8 @@ async function gerarPPT(){
     });
   };
   const sum=(r,c)=>r.reduce((a,x)=>a+(pN(x[c])||0),0), tot=(r,c)=>{const t=r.find(x=>/^total/i.test(x[0])); return t?pN(t[c]):sum(r.filter(x=>!/^total/i.test(x[0])),c)};
+  // Proteção: se uma versão antiga/colagem trouxe a base bruta para o campo financeiro, não desenha milhares de linhas.
+  const rmFin=()=>rmRows('fin').filter(x=>x.length>=8&&/^(regional|rede|total)/i.test(x[0])&&!/^regional$/i.test(x[0])).slice(0,20);
   const rv=rmVis(), visit=rv.filter(x=>x.v), dir=RM.tipo==='dir', rn=[...new Set(LOJAS.filter(l=>RM.sel.includes(l.id)).map(l=>dig(l.regional)))].join(' + '), nomesSel=new Set(LOJAS.filter(l=>RM.sel.includes(l.id)).map(l=>rmNorm(l.nome))), regsSel=new Set(LOJAS.filter(l=>RM.sel.includes(l.id)).map(l=>dig(l.regional))), knownNomes=new Set(LOJAS.map(l=>rmNorm(l.nome)));
   // Em export regional, uma loja do financeiro pode não existir no cadastro de visitas (ex.: SANTO AMARO x GRANJA JULIETA).
   // Essas linhas entram pelo regional selecionado para o total financeiro não perder a loja.
@@ -1762,10 +1764,10 @@ async function gerarPPT(){
       s.addShape('line',{x:7.3,y:5.3,w:5.6,h:0,line:{color:'C8D2EE',width:1}});
       s.addText([{text:'Departamento de Perdas',options:{bold:true,breakLine:true}},{text:'Prevenção de Perdas'}],{x:7.3,y:5.5,w:3,h:.7,fontFace:F,fontSize:12,color:NAVY});
       s.addText([{text:'DATA DE EMISSÃO',options:{fontSize:10,color:'808080',breakLine:true}},{text:dBR(RM.emissao),options:{bold:true}}],{x:10.4,y:5.5,w:2.6,h:.7,fontFace:F,fontSize:14,color:NAVY}); }
-    else if(d.id==='fin'){ const rede=r.find(x=>/^(rede|total)/i.test(x[0]))||r[r.length-1], hasAb=r.some(x=>x.length>=9 && Math.abs(pN(x[6]))>.004), pi=rede.length>=9?8:7, pc=pN(rede[pi]), meta=pN(RM.meta), df=pc==null||meta==null?null:pc-meta;
+    else if(d.id==='fin'){ const rf=rmFin(); if(!rf.length){ sem.push(d.n+' (tabela financeira ausente ou inválida; importe a reunião novamente)'); continue; } const rede=rf.find(x=>/^(rede|total)/i.test(x[0]))||rf[rf.length-1], hasAb=rf.some(x=>x.length>=9 && Math.abs(pN(x[6]))>.004), pi=rede.length>=9?8:7, pc=pN(rede[pi]), meta=pN(RM.meta), df=pc==null||meta==null?null:pc-meta;
       const s=S('RESULTADO FINANCEIRO | CONSOLIDADO DA REDE',M('fin',mes+' fechou em '+(rede[pi]||'—')+(df==null?'':', '+pF(Math.abs(df))+' p.p. '+(df>0?'acima':'abaixo')+' da meta de '+RM.meta+'%')+'.'),'Valores em R$.');
       const idx=hasAb?[0,1,2,3,4,5,6,7,8]:rede.length>=9?[0,1,2,3,4,5,7,8]:[0,1,2,3,4,5,6,7], hd=hasAb?['REGIONAL','QUEBRA','QUEBRA %','INVENTÁRIO','DESCONTOS','REBAIXA','ABATIMENTO','CONSOLIDADO','CONSOL. %']:['REGIONAL','QUEBRA','QUEBRA %','INVENTÁRIO','DESCONTOS','REBAIXA','CONSOLIDADO','CONSOL. %'];
-      tab(s,2.2,hd,r.map(x=>idx.map(i=>x[i]||'—')),hasAb?[1.4,1.25,.8,1.25,1.15,1.1,1.2,1.4,.9]:[1.6,1.5,1,1.5,1.4,1.3,1.6,1.1],{rh:.42,fs:hasAb?9:11});
+      tab(s,2.2,hd,rf.map(x=>idx.map(i=>x[i]||'—')),hasAb?[1.4,1.25,.8,1.25,1.15,1.1,1.2,1.4,.9]:[1.6,1.5,1,1.5,1.4,1.3,1.6,1.1],{rh:.42,fs:hasAb?9:11});
       bar(s,6.1,'META: '+RM.meta+'%   |   DIFERENÇA: '+(df==null?'—':(df>0?'+':'−')+pF(Math.abs(df))+' p.p.')); }
     else if(d.id==='mot'){ const lst=r.filter(x=>!/^total/i.test(x[0])), T=tot(r,1), top=lst.reduce((a,b)=>(pN(b[1])||0)>(pN(a[1])||0)?b:a,lst[0]);
       const s=S('COMPOSIÇÃO DA QUEBRA: ONDE A PERDA NASCE',M('mot',lst.length+' motivos explicam 100% da quebra do mês.'),'Fonte: base de quebra do mês.');
@@ -1777,7 +1779,7 @@ async function gerarPPT(){
       tab(s,2.2,['FORNECEDOR','QTD','QUEBRA (R$)','% DA QUEBRA'],r.slice(0,10).map(x=>[x[0],x[1],x[2],pF((pN(x[2])||0)/T*100)+'%']),[5.4,1.6,2.2,2],{hi:1,rh:.34});
       const t3=r.slice(0,3); bar(s,6.3,t3.map(x=>x[0]).join(', ')+' somam R$ '+pF(sum(t3,2))+' — '+pF(sum(t3,2)/T*100)+'% da quebra.'); }
     else if(d.id==='lojas'){ const l=r.filter(x=>!/^total/i.test(x[1])&&!/^total/i.test(x[0])&&incluiStore(x)).sort((a,b)=>(pN(b[3])||0)-(pN(a[3])||0)); if(!l.length){ sem.push(d.n+' (nenhuma das lojas selecionadas nos dados)'); continue; }
-      const ft=rmRows('fin').find(x=>/^(rede|total)/i.test(x[0])), fq=ft?pN(ft[1]):null, fc=ft?pN(ft[ft.length>=9?7:6]):null;
+      const ft=rmFin().find(x=>/^(rede|total)/i.test(x[0])), fq=ft?pN(ft[1]):null, fc=ft?pN(ft[ft.length>=9?7:6]):null;
       const s=S(dir?'RESULTADO POR LOJA | REDE':'RESULTADO DAS LOJAS | REGIONAL '+rn,M('lojas','Lojas ordenadas pelo % de quebra, da maior para a menor.'+(dir?'':' Total: R$ '+(fq==null?'—':pF(fq))+' de quebra e R$ '+(fc==null?'—':pF(fc))+' consolidado.')),'Valores em R$.');
       tab(s,2.1,['REGIONAL','LOJA','QUEBRA (R$)','QUEBRA %','DESCONTOS (R$)','REBAIXA (R$)'],l.map(x=>Array.from({length:6},(_,i)=>x[i]||'—')),[1.4,2.6,2,1.4,2.2,2.2],{hi:1,fs:l.length>12?9:11,rh:l.length>12?.27:.38,leftCols:[0,1]}); }
     else if(d.id==='vres'){ const nm=visit.length?Math.round(visit.reduce((a,x)=>a+x.v.nota,0)/visit.length):null, pe=visit.reduce((a,x)=>a+x.pend.length,0), qm=visit.filter(x=>x.v.quebra!=null);
