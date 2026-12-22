@@ -1621,7 +1621,7 @@ function closeComite(){ q('#cm').classList.remove('open'); document.body.style.o
 const rmMesPadrao=(()=>{const d=new Date(hoje.getFullYear(),hoje.getMonth()-1,1);return ymd(d).slice(0,7)})();
 const RM=Object.assign({tipo:'dir',reg:'R1',sel:[],per:'mes',mes:rmMesPadrao,ini:'',fim:'',emissao:ymd(hoje),meta:'0,70',d:{},msg:{},off:{},txt:'',import:null},(()=>{try{return JSON.parse(localStorage.getItem('dd_reuniao')||'{}')}catch(e){return {}}})());
 const rmSave=()=>{try{localStorage.setItem('dd_reuniao',JSON.stringify(RM))}catch(e){}};
-try{ if(RM.tipo==='dir'&&RM.off&&RM.off.vloj){ delete RM.off.vloj; rmSave(); } }catch(e){}
+try{ if(RM.tipo==='dir'&&RM.off){ ['vloj','vresd','vrepd'].forEach(k=>delete RM.off[k]); rmSave(); } }catch(e){}
 const pN=x=>{let s=String(x==null?'':x).replace(/[R$%\s]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const n=parseFloat(s);return isNaN(n)?null:n};
 const pF=n=>n==null?'—':n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const dBR=d=>String(d||'').split('-').reverse().join('/');
@@ -1659,17 +1659,34 @@ const rmTogLoja=id=>{rmSelIni();RM.sel=RM.sel.includes(id)?RM.sel.filter(x=>x!==
 const rmTogReg=r=>{rmSelIni();const ids=LOJAS.filter(l=>l.regional===r).map(l=>l.id),tem=ids.every(i=>RM.sel.includes(i));RM.sel=tem?RM.sel.filter(i=>!ids.includes(i)):[...new Set(RM.sel.concat(ids))];rmSave();render()};
 const RM_ALIAS={'santo amaro':'granja julieta'};
 const rmNorm=t=>{const n=String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();return RM_ALIAS[n]||n};
-function rmVis(){ rmSelIni(); return LOJAS.filter(l=>RM.tipo==='dir'||RM.sel.includes(l.id)).map(l=>{
-  const h=vis().filter(v=>v.lojaId===l.id).sort((a,b)=>a.data<b.data?1:-1);
-  const v=h.find(x=>rmNoPeriodo(x.data)), a=v&&h.find(x=>x.data<v.data);
-  return {l,v,a,pend:v?CHECKLIST.filter(i=>v.itens[i.cod]==='NC'):[]}; }); }
+function rmVis(){ rmSelIni();
+  const base=LOJAS.filter(l=>RM.tipo==='dir'||RM.sel.includes(l.id));
+  let out=base.map(l=>{
+    const h=vis().filter(v=>v.lojaId===l.id).sort((a,b)=>a.data<b.data?1:-1);
+    const v=h.find(x=>rmNoPeriodo(x.data)), a=v&&h.find(x=>x.data<v.data);
+    return {l,v,a,pend:v?CHECKLIST.filter(i=>v.itens[i.cod]==='NC'):[]}; });
+  if(!out.some(x=>x.v)){
+    const exs=VISITAS.filter(v=>v.ex&&!v.rascunho&&!v.campo);
+    if(exs.length){
+      const dia=d=>String(d||'').slice(8,10)||'10';
+      const dataEx=d=>RM.per==='mes'?(RM.mes+'-'+dia(d)):RM.per==='ano'?(RM.mes.slice(0,4)+'-'+String(d).slice(5,10)):(RM.ini||RM.mes+'-'+dia(d));
+      out=base.map(l=>{
+        const h=exs.filter(v=>v.lojaId===l.id).sort((a,b)=>a.data<b.data?1:-1);
+        if(!h.length) return {l,v:null,a:null,pend:[]};
+        const ex=h.find(v=>String(v.data).slice(5,7)===RM.mes.slice(5,7))||h[0];
+        const v=Object.assign({},ex,{data:dataEx(ex.data),ex:true});
+        return {l,v,a:null,pend:CHECKLIST.filter(i=>v.itens[i.cod]==='NC')};
+      });
+    }
+  }
+  return out; }
 const rmSet=(k,v)=>{RM[k]=v;rmSave();render()}, rmD=(k,v)=>{RM.d[k]=v;rmSave()}, rmM=(k,v)=>{RM.msg[k]=v;rmSave()}, rmOff=k=>{RM.off[k]=!RM.off[k];rmSave();render()};
 function limparReuniao(){ if(!confirm('Limpar os dados preenchidos da reunião? As visitas do site serão mantidas.')) return; RM.d={}; RM.msg={}; RM.txt=''; RM.off={}; RM.import=null; RM.pack=null; rmSave(); render(); toast('Dados da reunião limpos. As visitas foram mantidas.'); }
 function viewReuniao(){
   if(!isAdmin()) return '<div class="top"><div><h1>Reunião</h1><p>Disponível para a coordenação.</p></div></div>';
   const regs=[...new Set(LOJAS.map(l=>l.regional))], ms=[]; for(let y=2026;y<=2027;y++)for(let m=1;m<=12;m++)ms.push(y+'-'+String(m).padStart(2,'0'));
   rmSelIni(); const sel=(k,o)=>`<select onchange="rmSet('${k}',this.value)">${o.map(([v,t])=>`<option value="${v}" ${RM[k]===v?'selected':''}>${t}</option>`).join('')}</select>`;
-  const vistos=new Set(), lst=(RM_ORDER[RM.tipo]||[]).map(id=>SL.find(x=>x.id===id)).filter(Boolean), rv=rmVis().filter(x=>x.v);
+  const vistos=new Set(), lst=(RM_ORDER[RM.tipo]||[]).map(id=>SL.find(x=>x.id===id)).filter(Boolean), rv=rmVis().filter(x=>x.v), exVis=rv.filter(x=>x.v&&x.v.ex).length;
   const itens=lst.map(x=>{ const dup=x.d&&vistos.has(x.d); const mostra=x.d&&!dup; if(x.d&&!dup)vistos.add(x.d);
     const st=x.auto?'automático':x.txt?'texto livre':dup?'usa a tabela de resultado por loja':(rmRows(x.d).length?rmRows(x.d).length+' linhas':'cole os dados');
     const obsVal=x.id==='val'?`<input style="width:100%;margin-top:8px" placeholder="Observação do rodapé do Top 10 (opcional; se vazio, usa o texto automático)" value="${esc(RM.msg.val_b||'')}" oninput="rmM('val_b',this.value)">`:'';
@@ -1689,7 +1706,7 @@ function viewReuniao(){
    ${RM.per==='intervalo'?`<label>Data inicial<input type="date" value="${RM.ini}" onchange="rmSet('ini',this.value)"></label><label>Data final<input type="date" value="${RM.fim}" onchange="rmSet('fim',this.value)"></label>`:''}
    <label>Data de emissão<input type="date" value="${RM.emissao}" onchange="rmSet('emissao',this.value)"></label>
    <label>Meta de quebra (%)<input value="${esc(RM.meta)}" onchange="rmSet('meta',this.value)"></label></div>
-  ${RM.tipo==='reg'?`<div style="background:#fff;border:1px solid #dde3f0;border-radius:10px;padding:10px 12px;margin-bottom:12px"><b>Lojas da reunião</b> <span style="font-size:12px;color:#567">(marque as regionais ou lojas que entram)</span>${regs.map(r=>`<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center"><button class="btn btn-sm" onclick="rmTogReg('${r}')">Regional ${dig(r)}</button>${LOJAS.filter(l=>l.regional===r).map(l=>`<label style="margin:0;white-space:nowrap"><input type="checkbox" ${RM.sel.includes(l.id)?'checked':''} onchange="rmTogLoja(${l.id})"> ${esc(l.nome)}</label>`).join('')}</div>`).join('')}</div>`:''}<p><b>${RM.tipo==='dir'?LOJAS.length:RM.sel.length}</b> loja(s) na reunião · <b>${rv.length}</b> com visita em ${rmPeriodoLabel()}. A capa e as fichas usam essas lojas.</p>${RM.import?`<div class="note" style="margin:0 0 12px">Reunião importada de <b>${esc(RM.import.nome)}</b> em ${esc(RM.import.em)}${RM.import.label?' · '+esc(RM.import.label):''}.</div>`:''}${itens}`;
+  ${RM.tipo==='reg'?`<div style="background:#fff;border:1px solid #dde3f0;border-radius:10px;padding:10px 12px;margin-bottom:12px"><b>Lojas da reunião</b> <span style="font-size:12px;color:#567">(marque as regionais ou lojas que entram)</span>${regs.map(r=>`<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center"><button class="btn btn-sm" onclick="rmTogReg('${r}')">Regional ${dig(r)}</button>${LOJAS.filter(l=>l.regional===r).map(l=>`<label style="margin:0;white-space:nowrap"><input type="checkbox" ${RM.sel.includes(l.id)?'checked':''} onchange="rmTogLoja(${l.id})"> ${esc(l.nome)}</label>`).join('')}</div>`).join('')}</div>`:''}<p><b>${RM.tipo==='dir'?LOJAS.length:RM.sel.length}</b> loja(s) na reunião · <b>${rv.length}</b> com visita em ${rmPeriodoLabel()}. A capa e as fichas usam essas lojas.</p>${exVis?`<div class="note" style="margin:0 0 12px">Sem visita real no período: usando ${exVis} exemplo(s) do site nas fichas, marcadas como exemplo.</div>`:''}${RM.import?`<div class="note" style="margin:0 0 12px">Reunião importada de <b>${esc(RM.import.nome)}</b> em ${esc(RM.import.em)}${RM.import.label?' · '+esc(RM.import.label):''}.</div>`:''}${itens}`;
 }
 
 function importarReuniao(file){
@@ -1786,7 +1803,7 @@ async function gerarPPT(){
     if(rr.length===1) return doAno(rr[0].meses);
     if(rr.length>1){ const ms=doAno(rr[0].meses).map(x=>x.mes); return ms.map(m=>{ const o={mes:m}; ['venda','quebra','inventario','descontos','rebaixa','abatimento','validade','consolidado'].forEach(k=>o[k]=rr.reduce((a,x)=>a+(pN((x.meses.find(z=>z.mes===m)||{})[k])||0),0)); return o; }); }
     return []; };
-  if(dir&&RM.off&&RM.off.vloj){ delete RM.off.vloj; rmSave(); }
+  if(dir&&RM.off){ ['vloj','vresd','vrepd'].forEach(k=>delete RM.off[k]); rmSave(); }
   for(const id of ordem){ const d=SL.find(x=>x.id===id); if(!d||RM.off[d.id]) continue;
     const r=d.d?rmRows(d.d):[]; if(d.d&&!r.length){ sem.push(d.n); continue; }
     if(d.id==='capa'){ const s=P.addSlide(); n++; s.background={color:'FFFFFF'};
