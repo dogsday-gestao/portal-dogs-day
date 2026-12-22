@@ -1757,9 +1757,9 @@ async function gerarPPT(){
     s.addText(t,{x:1.25,y,w:11.15,h:.5,fontFace:F,fontSize:12,bold:true,color:NAVY,valign:'middle',fit:'shrink'}); };
   const kpi=(s,x,y,w,h,it)=>{ const fill=it.hi?YEL:'F0F4FF'; s.addShape('rect',{x,y,w,h,fill:{color:fill},line:{color:fill}});
     s.addShape('rect',{x,y,w:.04,h,fill:{color:NAVY},line:{color:NAVY}});
-    s.addText(it.label,{x:x+.12,y:y+.07,w:w-.18,h:.23,fontFace:F,fontSize:9.2,bold:true,color:'6B7280',fit:'shrink'});
-    s.addText(String(it.val==null?'—':it.val),{x:x+.12,y:y+(h>=.95?.30:.24),w:w-.18,h:.36,fontFace:F,fontSize:it.fs||(h<.9?13:15),bold:true,color:'111827',fit:'shrink'});
-    if(it.sub) s.addText(String(it.sub),{x:x+.12,y:y+(h>=.95?.68:.56),w:w-.18,h:.23,fontFace:F,fontSize:9.5,bold:true,color:NAVY,fit:'shrink'}); };
+    s.addText(it.label,{x:x+.12,y:y+.07,w:w-.18,h:.23,fontFace:F,fontSize:10,bold:true,color:'6B7280',fit:'shrink'});
+    s.addText(String(it.val==null?'—':it.val),{x:x+.12,y:y+(h>=.95?.30:.24),w:w-.18,h:.36,fontFace:F,fontSize:it.fs||(h<.9?14:16),bold:true,color:'111827',fit:'shrink'});
+    if(it.sub) s.addText(String(it.sub),{x:x+.12,y:y+(h>=.95?.68:.56),w:w-.18,h:.23,fontFace:F,fontSize:11,bold:true,color:NAVY,fit:'shrink'}); };
   const kpiRow=(s,items,y,h,x,w)=>{ x=x==null?.75:x; w=w==null?11.83:w; const g=.1, cw=(w-g*(items.length-1))/items.length; items.forEach((it,i)=>kpi(s,x+i*(cw+g),y,cw,h,it)); };
   const tab=(s,y,hd,rs,cw,o={})=>{ const X=o.x==null?.75:o.x, W=o.w==null?11.83:o.w, k=W/cw.reduce((a,b)=>a+b,0), ws=cw.map(x=>x*k), fs=o.fs||10.2, rh=o.rh||.36, al=j=>(o.centerCols&&o.centerCols.includes(j))?'center':(o.left||(o.leftCols&&o.leftCols.includes(j))||!j||(o.ll&&j===hd.length-1))?'left':'right';
     const hiRow=typeof o.hi==='number'?o.hi:(o.hi?1:0); const linhas=[hd].concat(rs);
@@ -1769,7 +1769,7 @@ async function gerarPPT(){
         s.addText(txt,{x:x+.05,y:y+ri*rh,w:Math.max(.1,w-.1),h:rh,fontFace:F,fontSize:isH?Math.max(9.5,fs):fs,bold:isH||isTot||isHi||red||green,color:col,align:al(j),valign:'middle',margin:0,fit:'shrink'}); x+=w; });
     }); };
   const chart=(s,tipo,labels,sets,y,h,x,w,cores,fmt,o={})=>{ x=x==null?.75:x; w=w==null?11.83:w; s.addShape('rect',{x,y,w,h,fill:{color:'F0F4FF'},line:{color:'F0F4FF'}});
-    s.addChart(tipo,sets.map(z=>({name:z[0],labels,values:z[1]})),{x:x+.12,y:y+.12,w:w-.24,h:h-.24,chartColors:cores||[NAVY,YEL],showLegend:o.legend!==false,legendPos:'b',legendFontSize:10,showValue:true,dataLabelFontSize:8,dataLabelFormatCode:fmt||'0.00',catAxisLabelFontSize:9,valAxisLabelFontSize:8,valGridLine:{color:'E5E9F5',size:.5},barGapWidthPct:60}); };
+    s.addChart(tipo,sets.map(z=>({name:z[0],labels,values:z[1]})),{x:x+.12,y:y+.12,w:w-.24,h:h-.24,chartColors:cores||[NAVY,YEL],showLegend:o.legend!==false,legendPos:'b',legendFontSize:11,showValue:true,dataLabelFontSize:10,dataLabelFormatCode:fmt||'0.00',catAxisLabelFontSize:11,valAxisLabelFontSize:9.5,valGridLine:{color:'E5E9F5',size:.5},barGapWidthPct:60}); };
   const sum=(r,c)=>r.reduce((a,x)=>a+(pN(x[c])||0),0), tot=(r,c)=>{const t=r.find(x=>/^total/i.test(x[0])); return t?pN(t[c]):sum(r.filter(x=>!/^total/i.test(x[0])),c)};
   const rmFin=()=>rmRows('fin').filter(x=>x.length>=8&&/^(regional|rede|total)/i.test(x[0])&&!/^regional$/i.test(x[0])).slice(0,20);
   const rv=rmVis(), visit=rv.filter(x=>x.v), dir=RM.tipo==='dir', rn=[...new Set(LOJAS.filter(l=>RM.sel.includes(l.id)).map(l=>dig(l.regional)))].join(' + '), nomesSel=new Set(LOJAS.filter(l=>RM.sel.includes(l.id)).map(l=>rmNorm(l.nome))), regsSel=new Set(LOJAS.filter(l=>RM.sel.includes(l.id)).map(l=>dig(l.regional))), knownNomes=new Set(LOJAS.map(l=>rmNorm(l.nome)));
@@ -1832,8 +1832,8 @@ async function gerarPPT(){
       tab(s,3.54,['MOTIVO','QUEBRA (R$)','% DA VENDA','% DA QUEBRA'],lst.map(x=>[x[0],money(x[1]),x[2]||'—',T?pctS((pN(x[1])||0)/T*100):'—']).concat([['TOTAL',money(T),pctS(totalPct),'100,00%']]),[4.2,2.4,2.4,2.1],{hi:1,rh:.32,fs:10});
       bar(s,6.46,M('mot_b',top[0]+' concentra '+pctS(T?(pN(top[1])||0)/T*100:null)+' da quebra do mês.')); }
     else if(d.id==='val'){ const m=rmRows('mot').find(x=>/valid/i.test(x[0])), T=m?pN(m[1]):sum(r,2), s=S('TOP ITENS DE QUEBRA POR VALIDADE',M('val','R$ '+pF(sum(r,2))+' concentrados em '+r.length+' produtos.'),'Participação calculada sobre R$ '+pF(T)+' de quebra por validade.');
-      tab(s,2.1,['ITEM','QTD','QUEBRA (R$)','% DA QUEBRA POR VALIDADE'],r.slice(0,10).map(x=>[x[0],x[1],x[2],pctS(T?(pN(x[2])||0)/T*100:null)]),[6.4,1.1,2.2,2.1],{hi:1,rh:.34,fs:9.8});
-      const tp=r[0]; if(tp) bar(s,6.05,M('val_b','MAIOR ITEM: '+tp[0]+' — '+money(tp[2])+' ('+pctS(T?(pN(tp[2])||0)/T*100:null)+' da validade).')); }
+      tab(s,2.1,['ITEM','QTD','QUEBRA (R$)','% DA QUEBRA POR VALIDADE'],r.slice(0,10).map(x=>[x[0],x[1],x[2],pctS(T?(pN(x[2])||0)/T*100:null)]),[6.6,1.2,2.0,1.8],{hi:1,rh:.35,fs:10.2,x:1.27,w:10.8,centerCols:[1,2,3]});
+      const tp=r[0]; if(tp) bar(s,6.12,M('val_b','MAIOR ITEM: '+tp[0]+' — '+money(tp[2])+' ('+pctS(T?(pN(tp[2])||0)/T*100:null)+' da validade).')); }
     else if(d.id==='for'){ const T=rmRows('mot').length?tot(rmRows('mot'),1):sum(r,2), s=S('CONCENTRAÇÃO DE PERDAS | FORNECEDORES',M('for','Onde a quebra se concentra e onde cabe ação conjunta.'),'Objetivo: transformar o ranking em acordo de prazo, ação e evidência com cada fornecedor.');
       tab(s,2.2,['FORNECEDOR','QTD','QUEBRA (R$)','% DA QUEBRA'],r.slice(0,10).map(x=>[x[0],x[1],x[2],pctS(T?(pN(x[2])||0)/T*100:null)]),[5.4,1.6,2.2,2],{hi:1,rh:.34,fs:9.8});
       const t3=r.slice(0,3); bar(s,6.3,t3.map(x=>x[0]).join(', ')+' somam '+money(sum(t3,2))+' — '+pctS(T?sum(t3,2)/T*100:null)+' da quebra.'); }
@@ -1904,7 +1904,12 @@ async function gerarPPT(){
       const nota=nm=>{const z=rv.find(y=>rmNorm(y.l.nome)===rmNorm(nm));return z&&z.v?z.v.nota+'%':'—';}, c=(i,x,t)=>pior[i].has(x.loja)?{t:t,red:1}:t;
       const rk=lj.slice().sort((a,b)=>nq(b)-nq(a)||b.consolidado_pct-a.consolidado_pct);
       const s=S('PIORES INDICADORES | REGIONAL '+rn,M('pior',rk[0].loja+' está entre as 3 piores em '+nq(rk[0])+' de 4 indicadores.'),'Em vermelho: as 3 piores lojas de cada indicador. Cobertura = rebaixa sobre a quebra.');
-      tab(s,2.1,['LOJA','QUEBRA %','CONSOLIDADO %','DESCONTO / VENDA','REBAIXA / QUEBRA','NOTA DA VISITA'],rk.map(x=>[x.loja,c(0,x,pctS(x.quebra_pct)),c(1,x,pctS(x.consolidado_pct)),c(2,x,pctS(f[2](x))),c(3,x,x.quebra?pctS(x.rebaixa/x.quebra*100):'—'),nota(x.loja)]),[2.4,1.5,1.7,1.8,1.8,1.5],{rh:.4,leftCols:[0]}); }
+      const rh=rk.length<=4?.55:rk.length<=5?.48:.42, fs=rk.length<=4?12:rk.length<=5?11:10;
+      tab(s,2.1,['LOJA','QUEBRA %','CONSOLIDADO %','DESCONTO / VENDA','REBAIXA / QUEBRA','NOTA DA VISITA'],rk.map(x=>[x.loja,c(0,x,pctS(x.quebra_pct)),c(1,x,pctS(x.consolidado_pct)),c(2,x,pctS(f[2](x))),c(3,x,x.quebra?pctS(x.rebaixa/x.quebra*100):'—'),nota(x.loja)]),[2.4,1.5,1.7,1.8,1.8,1.5],{rh,fs,leftCols:[0],centerCols:[1,2,3,4,5]});
+      const worst=i=>lj.slice().sort((a,b)=>f[i](b)-f[i](a))[0], wq=worst(0), wc=worst(1), wd=worst(2), wr=worst(3);
+      const tableEnd=2.1+(1+rk.length)*rh, cardY=Math.min(5.55,tableEnd+.2), cardH=Math.min(1.2,6.45-cardY);
+      if(cardH>=.85) kpiRow(s,[{label:'PIOR QUEBRA %',val:wq.loja,sub:pctS(wq.quebra_pct)},{label:'PIOR CONSOLIDADO %',val:wc.loja,sub:pctS(wc.consolidado_pct)},{label:'PIOR DESCONTO / VENDA',val:wd.loja,sub:pctS(f[2](wd))},{label:'MENOR COBERTURA',val:wr.loja,sub:wr.quebra?pctS(wr.rebaixa/wr.quebra*100):'—'}],cardY,cardH);
+      const barY=cardY+cardH+.12; if(barY<=6.55) bar(s,barY,M('pior_b','Maior quebra: '+wq.loja+' ('+pctS(wq.quebra_pct)+'); menor cobertura de rebaixa: '+wr.loja+'.')); }
     else if(d.id==='plano'){ const lj=(PK&&PK.lojas||[]).filter(x=>incluiStore([x.regional,x.loja])).sort((a,b)=>b.consolidado_pct-a.consolidado_pct).slice(0,10); const base=lj.length?lj:rv.map(x=>({loja:x.l.nome}));
       const s=S('PLANO DE AÇÃO | O QUE CADA LOJA TRAZ',M('plano','Cada gerente traz a ação, o responsável e o prazo para os pontos abaixo.'),'Pontos pré-preenchidos com os indicadores e as visitas; ação, responsável e prazo são definidos na reunião.');
       const big=base.length>7; tab(s,2.1,['LOJA','PONTO A TRATAR','AÇÃO','RESPONSÁVEL','PRAZO'],base.map(x=>{ const z=rv.find(y=>rmNorm(y.l.nome)===rmNorm(x.loja)), p=z&&z.pend[0]?z.pend[0].titulo:'', qq=x.quebra_pct!=null?'Quebra '+pctS(x.quebra_pct):''; return [x.loja,[qq,p].filter(Boolean).join(' · ')||'—','','','']; }),[1.8,3.8,3.2,1.6,1.4],{leftCols:[1,2],centerCols:[0,3,4],fs:big?9.5:11.2,rh:big?.40:.48,grid:1}); }
@@ -1942,14 +1947,14 @@ async function gerarPPT(){
         const s=S('TOP 10 POR VALIDADE | '+String(st.l.nome).toUpperCase(),M('rval_'+st.l.id,its.length?'R$ '+pF(tv)+' em quebra por validade, concentrados em '+its.length+' itens.':'Sem quebra por validade no período.'),'Fonte: quebra por validade. Valores em R$.');
         if(!its.length){ s.addShape('rect',{x:.75,y:2.1,w:11.83,h:2.6,fill:{color:'F0F4FF'},line:{color:'F0F4FF'}}); s.addText('Nenhum item de validade no período selecionado.',{x:1,y:3.05,w:11.3,h:.5,fontFace:F,fontSize:14,color:'4B5563',align:'center',valign:'middle'}); continue; }
         kpiRow(s,[{label:'QUEBRA POR VALIDADE',val:'R$ '+pF(tv),sub:its.length+' itens no top 10'},{label:'QUANTIDADE',val:String(tq),sub:'unidades'},{label:'MAIOR ITEM',val:'R$ '+pF(top.quebra),sub:String(top.item||'—').slice(0,45),hi:true}],2.1,1.04);
-        tab(s,3.45,['ITEM','QTD','QUEBRA (R$)'],its.map(x=>[x.item,String(x.qtd||'—'),money(x.quebra)]),[7.2,1.8,2.8],{rh:.27,fs:its.length>8?9.8:10.5,leftCols:[0]});
+        tab(s,3.45,['ITEM','QTD','QUEBRA (R$)'],its.map(x=>[x.item,String(x.qtd||'—'),money(x.quebra)]),[6.4,1.5,2.2],{rh:.27,fs:its.length>8?10.2:10.8,leftCols:[0],centerCols:[1,2],x:1.36,w:10.6});
         bar(s,6.5,M('rval_b_'+st.l.id,top.item+' concentra '+pctS(tv?top.quebra/tv*100:null)+' da validade da loja.')); } }
     else if(d.id==='reb'){ const rows=r.filter(x=>!/^total/i.test(x[1])&&!/^total/i.test(x[0])&&incluiStore(x)); if(!rows.length){ sem.push(d.n+' (sem linhas de lojas)'); continue; }
       const l=rows.slice().sort((a,b)=>(pN(b[5])||0)-(pN(a[5])||0)), Tq=sum(l,2), Tr=sum(l,5), rt=Tq?Tr/Tq*100:null;
       const s=S('AVALIAÇÃO DE REBAIXAS | REGIONAL '+rn,M('reb','R$ '+pF(Tr)+' de rebaixa contra R$ '+pF(Tq)+' de quebra'+(rt==null?'':'; rebaixa cobre '+pF(rt)+'% da quebra')+'.'),'Fonte: tabela de lojas. Rebaixa é ação preventiva; quebra é o resultado.');
       tab(s,2.1,['LOJA','REBAIXA (R$)','QUEBRA (R$)','QUEBRA %','REBAIXA / QUEBRA','LEITURA'],l.map(x=>{const rr=pN(x[5]),qq=pN(x[2]),pc=qq?rr/qq*100:null;return [x[1],x[5]||'—',x[2]||'—',x[3]||'—',pc==null?'—':pctS(pc),pc==null?'sem base':pc>=50?'cobre boa parte':pc>=20?'cobertura parcial':'cobertura baixa'];}),[2.3,1.8,1.8,1.2,1.8,2.9],{hi:1,fs:l.length>12?8.5:10,rh:l.length>12?.24:.34,leftCols:[0,5]});
       bar(s,6.65,'Total rebaixa '+money(Tr)+' · '+(rt==null?'sem base':pctS(rt)+' da quebra')+'.'); }
-    else if(d.id==='vloj'){ const listaV=dir?visit.filter(x=>x.v&&x.v.ex):visit; if(!listaV.length){ if(!dir) sem.push(d.n+' (sem visitas no mês)'); continue; }
+    else if(d.id==='vloj'){ const listaV=visit; if(!listaV.length){ sem.push(d.n+' (sem visitas no mês)'); continue; }
       for(const x of listaV){ const v=x.v, s=S('LOJA '+x.l.nome.toUpperCase()+' | REGIONAL '+dig(x.l.regional),M('vloj_'+x.l.id,'Visita de '+dBR(v.data)+' · nota '+v.nota+'%'+(x.a?' ('+(v.nota-x.a.nota>=0?'+':'')+(v.nota-x.a.nota)+' p.p. vs. visita anterior)':'')+' · quebra no dia '+(v.quebra==null?'—':pF(Number(v.quebra))+'%')),'Gerente: '+(v.gerente||x.l.gerente)+(v.ex?' · exemplo':''));
         s.addShape('rect',{x:.75,y:2.02,w:5.5,h:2.9,fill:{color:'F0F4FF'},line:{color:'F0F4FF'}});
         const txt=x.pend.slice(0,5).map(i=>{const ac=acaoDe(v,i.cod),ap=apoioItem(v,i.cod);return {text:'• '+i.titulo+(ac?' — '+String(ac).slice(0,95):(v.obs[i.cod]?': '+String(v.obs[i.cod]).slice(0,90):''))+(ap?' [Regional: '+String(ap).slice(0,60)+']':''),options:{breakLine:true}};});
