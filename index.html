@@ -443,7 +443,7 @@ body.portal-locked #ddLogin{display:flex}
     <button class="lg-btn" id="ddEntrar" type="submit">Entrar</button>
     <div class="lg-err" id="ddErro"></div>
     <div class="lg-help">Esqueceu a senha? Peça à coordenação para redefinir no Supabase.</div>
-    <div class="lg-foot">Dog's Day · Portal de visitas e checklist</div>
+    <div class="lg-foot"><a href="https://dogsday-gestao.github.io/PainelPrevencao/" style="color:#002395;font-weight:700;text-decoration:none">← Voltar ao painel de prevenção</a><br>Dog's Day · Portal de visitas e checklist</div>
   </form>
 </div>
 <div class="app">
@@ -474,7 +474,8 @@ body.portal-locked #ddLogin{display:flex}
       <em id="acessoHint">Vê rascunhos e publica as visitas</em>
       <button id="btnVoltarCoord" onclick="setAcesso('admin')" style="display:none;margin-top:7px;width:100%;padding:6px;border:1px solid rgba(255,255,255,.25);border-radius:6px;background:rgba(255,255,255,.08);color:#fff;font-size:10px;font-weight:700">← Voltar à coordenação</button>
     </div>
-    <button class="sb-prev" id="btnPrevMobile" onclick="abrirPreview()"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Ver versão mobile</button>
+    <button class="sb-prev" id="btnPainel" onclick="irPainel()"><svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>← Voltar ao painel</button>
+        <button class="sb-prev" id="btnPrevMobile" onclick="abrirPreview()"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>Ver versão mobile</button>
     <div class="sb-foot">
       <div class="av">LL</div>
       <div><b>Leandro Lima</b><span id="sbPerfil">Coordenação · Prevenção</span></div>
@@ -491,6 +492,7 @@ body.portal-locked #ddLogin{display:flex}
   <button data-view="reuniao" onclick="go('reuniao')"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Reunião</button>
   <button data-view="controles" onclick="go('controles')"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6l-7-3Z"/></svg>Controles</button>
   <button data-view="evidencias" onclick="go('evidencias')"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m21 15-5-5L5 19"/></svg>Fotos</button>
+  <button type="button" onclick="irPainel()"><svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>Painel</button>
 </nav>
 
 <div id="cm" style="position:fixed;inset:0;background:#00103F;color:#fff;z-index:95;display:none;flex-direction:column">
@@ -2195,6 +2197,7 @@ async function gerarPPT(){
 }
 
 function go(v){ if(ACESSO.papel==='loja'&&(v==='visao'||v==='controles'||v==='reuniao')) v='visitas'; ST.view=v; render(); window.scrollTo({top:0}); }
+function irPainel(){ location.href='https://dogsday-gestao.github.io/PainelPrevencao/'; }
 var ALERTAS=null;
 function capturarDraftRespostas(){
   var d={};
