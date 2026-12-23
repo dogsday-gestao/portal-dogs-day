@@ -391,6 +391,18 @@ textarea{border:1px solid var(--line);border-radius:8px;background:#fff;color:va
 .resp-hist{margin-top:10px;font-size:10.5px;color:var(--muted)}
 .resp-hist summary{cursor:pointer;font-weight:700;color:var(--muted)}
 .resp-hist ul{margin:6px 0 0 16px;padding:0;line-height:1.55}
+.resp-reg{margin-top:11px;padding:10px 11px;border:1px solid #DDE4EF;border-radius:8px;background:#F7F9FD}
+.resp-reg-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between;font-size:11px;margin-bottom:5px}
+.resp-reg textarea{width:100%;margin-top:4px;padding:8px;border:1px solid var(--line2);border-radius:8px;font:inherit;font-size:12px;background:#fff;color:var(--ink)}
+.resp-reg label{display:block;font-size:9.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.resp-reg-obs{font-size:11.5px;color:#26407A;white-space:pre-wrap;line-height:1.45}
+.alertas-top{display:grid;gap:8px;margin-bottom:12px}
+.alerta-pend{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#FFF7D6;border:1px solid #E9BE00;border-left:4px solid #E9BE00;border-radius:9px;padding:9px 12px}
+.alerta-pend.coord{background:#EAF1FE;border-color:#C9D8F7;border-left-color:#002395}
+.alerta-pend b{display:block;font-size:12px;color:#6B4E00}
+.alerta-pend.coord b{color:#0A2B78}
+.alerta-pend span{display:block;font-size:10.5px;color:#7A6420;margin-top:2px}
+.alerta-pend.coord span{color:#26407A}
 @media(max-width:760px){.resp-grid-2{grid-template-columns:1fr}.resp-fotos-row{grid-template-columns:1fr}}
 </style>
 <style id="dd-login-css">
@@ -791,20 +803,27 @@ function compDataHora(s){
   return dataBR(d)+' às '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 }
 function compFotos(c){ return c?(CFOTOS[c.id]||[]):[]; }
-function compVisivel(c){ return isAdmin()||ACESSO.papel==='loja'||!!(c&&c.validado); }
+function compFluxo(c){
+  if(!c) return '';
+  if(c.status_fluxo) return c.status_fluxo;
+  if(c.validado) return 'validado';
+  if((c.acao&&String(c.acao).trim())||c.data_entrega||c.data_resolucao) return 'aguardando_regional';
+  return 'aguardando_gerente';
+}
+function podeEditarGerente(c){ var f=compFluxo(c); return !!c&&!c.validado&&(f==='aguardando_gerente'||f==='ajuste_gerente'); }
+function compVisivel(c){ return isAdmin()||ACESSO.papel==='loja'||ACESSO.papel==='regional'||!!(c&&c.validado); }
 function compStatus(c,v){
-  var p=compPrazo(v), agora=new Date();
-  if(c&&c.validado) return {t:'Validado',cls:'ok'};
-  if(c&&(c.acao||c.data_entrega||c.data_resolucao)){
-    if(c.data_resolucao) return {t:'Resolvido',cls:'ok'};
-    if(p&&agora>p) return {t:'Atrasado',cls:'bad'};
-    return {t:'Em validação',cls:'warn'};
-  }
+  var p=compPrazo(v), agora=new Date(), f=compFluxo(c);
+  if(c&&(c.validado||f==='validado')) return {t:'Validado',cls:'ok'};
+  if(f==='aguardando_coordenacao') return {t:'Aguardando coordenação',cls:'info'};
+  if(f==='aguardando_regional') return {t:'Aguardando regional',cls:'warn'};
+  if(f==='ajuste_gerente') return {t:'Ajuste solicitado',cls:'bad'};
+  if(f==='aguardando_gerente') return (p&&agora>p)?{t:'Atrasado',cls:'bad'}:{t:'Aguardando gerente',cls:'warn'};
   if(p&&agora>p) return {t:'Atrasado',cls:'bad'};
   return {t:'Pendente',cls:'warn'};
 }
 function compCampoNome(k){
-  return ({apontamento:'Apontamento',acao:'Ação do gerente',data_entrega:'Data de entrega',data_resolucao:'Data de resolução',validado:'Validação',foto_resolucao:'Foto de resolução',criado:'Item criado'})[k]||k;
+  return ({apontamento:'Apontamento',acao:'Ação do gerente',data_entrega:'Data de entrega',data_resolucao:'Data de resolução',validado:'Validação',foto_resolucao:'Foto de resolução',criado:'Item criado',status_fluxo:'Etapa do fluxo',regional_status:'Decisão regional',regional_obs:'Observação regional'})[k]||k;
 }
 function respostasCards(v){
   if(!v||v.ex) return '';
@@ -815,9 +834,12 @@ function respostasCards(v){
     var ver=compVisivel(c);
     var st=compStatus(ver?c:null,v);
     var p=compPrazo(v);
-    var isLoja=ACESSO.papel==='loja', isAdm=isAdmin();
-    var editLoja=isLoja&&c&&!c.validado&&v.publicado;
+    var isLoja=ACESSO.papel==='loja', isAdm=isAdmin(), isRegional=ACESSO.papel==='regional';
+    var fluxo=compFluxo(c);
+    var editLoja=isLoja&&c&&v.publicado&&podeEditarGerente(c);
     var editAdm=isAdm&&c;
+    var editRegional=isRegional&&c&&!c.validado&&fluxo==='aguardando_regional';
+    var podeValidar=isAdm&&c&&!c.validado&&fluxo==='aguardando_coordenacao';
     var apont=c?(c.apontamento||''):(v.obs[i.cod]||'');
     var acao=c?(c.acao||''):'';
     var antes=fotosItem(v,i.cod);
@@ -836,9 +858,19 @@ function respostasCards(v){
     }).join('')}</ul></details>`:'';
     var meta=[];
     if(p) meta.push('Prazo: '+dataBR(p));
+    if(c&&c.enviado_regional_em) meta.push('Enviado ao regional em '+compDataHora(c.enviado_regional_em));
     if(c&&c.gerente_alterado_em) meta.push('Gerente alterou em '+compDataHora(c.gerente_alterado_em));
+    if(c&&c.regional_em&&c.regional_status) meta.push('Regional: '+(c.regional_status==='concordo'?'concordo':'não concordo')+' em '+compDataHora(c.regional_em));
     if(c&&c.validado&&c.validado_em) meta.push('Validado em '+compDataHora(c.validado_em));
     if(!c) meta.push('Aguardando liberação do item');
+    var regDecisao=c&&c.regional_status?(c.regional_status==='concordo'?'Concordo':'Não concordo'):'';
+    var regObs=c&&c.regional_obs?c.regional_obs:'';
+    var regHtml='';
+    if(editRegional){
+      regHtml=`<div class="resp-reg"><div class="resp-reg-h"><b>Validação regional</b><span class="pill warn">Aguardando sua validação</span></div><label>Observação regional (obrigatória se não concordar)<textarea id="rc_reg_obs_${i.cod}" rows="2" placeholder="Explique o que o gerente precisa ajustar">${esc(regObs)}</textarea></label><div class="resp-actions"><button class="btn btn-sm resp-ok" onclick="decidirRegional('${v.id}','${i.cod}','concordo')">Concordo</button><button class="btn btn-sm resp-del" onclick="decidirRegional('${v.id}','${i.cod}','discordo')">Não concordo</button></div></div>`;
+    } else if(regDecisao||regObs){
+      regHtml=`<div class="resp-reg"><div class="resp-reg-h"><b>Validação regional</b>${regDecisao?`<span class="pill ${c.regional_status==='concordo'?'ok':'bad'}">${esc(regDecisao)}</span>`:''}</div>${regObs?`<div class="resp-reg-obs">${esc(regObs)}</div>`:''}${c&&c.regional_em?`<div class="resp-sub" style="margin:4px 0 0">${esc(compDataHora(c.regional_em))}</div>`:''}</div>`;
+    }
     return `<div class="card resp-card" data-cod="${i.cod}">
       <div class="resp-top"><span class="cod">${i.cod}</span><b>${esc(i.titulo)}</b><span class="pill ${st.cls}">${st.t}</span></div>
       <div class="resp-sub">${esc(meta.join(' · '))}</div>
@@ -850,13 +882,14 @@ function respostasCards(v){
           <label>Data de resolução<input type="date" id="rc_res_${i.cod}" value="${esc(c&&c.data_resolucao||'')}" ${dateDis}></label>
         </div>
       </div>
+      ${regHtml}
       <div class="resp-fotos-row">
         <div><span class="lbl">Antes</span><div class="resp-photos">${antesHtml}</div></div>
         <div><span class="lbl">Depois</span><div class="resp-photos">${depHtml}</div></div>
       </div>
       <div class="resp-actions">
         ${(editLoja||editAdm)?`<button class="btn btn-sm btn-p" onclick="salvarResposta('${v.id}','${i.cod}')">Salvar resposta</button>`:''}
-        ${isAdm&&c&&!c.validado?`<button class="btn btn-sm resp-ok" onclick="validarResposta('${v.id}','${i.cod}')">Validar e liberar</button>`:''}
+        ${podeValidar?`<button class="btn btn-sm resp-ok" onclick="validarResposta('${v.id}','${i.cod}')">Validar e liberar</button>`:''}
         ${upload}
       </div>
       ${histHtml}
@@ -1129,7 +1162,7 @@ function viewVisitas(){
       ${acoesCards(v)}
     </div>
 
-    ${!v.ex&&v.nc.length?`<div class="sec"><div class="sec-h"><div><h2>Resposta do gerente por item</h2><p>O gerente responde o que vai fazer e as datas; anexa até 3 fotos de resolução. A coordenação valida. Só depois de validado o texto e as fotos ficam visíveis para sócios e regionais.</p></div><div class="right"><span class="pill info">${v.nc.length} item(ns)</span></div></div>
+    ${!v.ex&&v.nc.length?`<div class="sec"><div class="sec-h"><div><h2>Resposta do gerente por item</h2><p>O gerente responde o que vai fazer e as datas; anexa até 3 fotos de resolução. O regional confere e concorda ou devolve para ajuste. Depois a coordenação dá a validação final. Só depois de validado o texto e as fotos ficam visíveis para sócios e regionais.</p></div><div class="right"><span class="pill info">${v.nc.length} item(ns)</span></div></div>
       ${respostasCards(v)}
     </div>`:''}
 
@@ -1380,7 +1413,7 @@ function abrirVisitaForm(id,lojaId){
   window.GALERIAS=window.GALERIAS||{};
   window.GALERIAS.form=[];
   if(v){ CHECKLIST.forEach(function(it){ fotosItem(v,it.cod).forEach(function(f){ window.GALERIAS.form.push({src:f.src,cod:it.cod,titulo:it.titulo,loja:l.nome,data:v.data}); }); }); }
-  NV={id:v?v.id:(window.novoId?window.novoId():null),lojaId:l.id,itens:v?Object.assign({},v.itens):{},obs:v?Object.assign({},v.obs):{},fotos:{},manual:!!(v&&v.compromisso),publicado:!!(v&&v.publicado),__skipAuto:false};
+  NV={id:v?v.id:(window.novoId?window.novoId():null),lojaId:l.id,itens:v?Object.assign({},v.itens):{},obs:v?Object.assign({},v.obs):{},fotos:{},manual:!!(v&&v.compromisso),publicado:!!(v&&v.publicado),cargo:v&&v.cargo?v.cargo:'Gerente da loja',__skipAuto:false};
   const opts=LOJAS.map(x=>`<option value="${x.id}" ${x.id===l.id?'selected':''}>${esc(x.nome)} · ${x.regional}</option>`).join('');
   const grupos=PILLARS.map(function(p){
     return `<div style="margin-top:14px"><div style="font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:${p.cor};margin-bottom:6px">${p.nome}</div>`+
@@ -1421,7 +1454,8 @@ function abrirVisitaForm(id,lojaId){
     `${mob?'<div class="note" style="margin-bottom:10px">No celular, cada marcação e foto são salvas automaticamente como rascunho. A publicação final é feita no computador.</div>':''}<div class="grid2">
       <div class="field"><label>Loja</label><select id="nvLoja" onchange="NV.lojaId=Number(this.value);agendarRascunho()">${opts}</select></div>
       <div class="field"><label>Data da visita</label><input type="date" id="nvData" value="${v?v.data:ymd(hoje)}" onchange="agendarRascunho()"></div>
-      <div class="field"><label>Gerente na data</label><input id="nvGer" value="${l.gerente==='a informar'?'':esc(v&&v.gerente?v.gerente:l.gerente)}" oninput="agendarRascunho()" placeholder="Nome do gerente ou responsável"></div>
+      <div class="field"><label>Cargo do responsável</label><select id="nvCargo" onchange="NV.cargo=this.value;agendarRascunho()">${['Gerente da loja','Supervisor da loja','Líder da loja'].map(c=>`<option value="${c}" ${((v&&v.cargo? v.cargo:'Gerente da loja')===c)?'selected':''}>${c}</option>`).join('')}</select></div>
+      <div class="field"><label>Nome do responsável na visita</label><input id="nvGer" value="${l.gerente==='a informar'?'':esc(v&&v.gerente?v.gerente:l.gerente)}" oninput="agendarRascunho()" placeholder="Nome de quem acompanhou a visita"></div>
       <div class="field"><label>Quebra no dia da visita (%)</label><input type="number" step="0.01" id="nvQuebra" value="${v&&v.quebra!=null?v.quebra:''}" oninput="autoComp();agendarRascunho()" placeholder="Ex.: 1.25"></div>
       <div class="field"><label>Auditor</label><input id="nvAuditor" value="${esc(v?v.auditor:'Leandro Lima')}" oninput="agendarRascunho()"></div>
     </div>
@@ -1462,6 +1496,7 @@ function salvarVisita(modo){
   const quebraV=q('#nvQuebra').value;
   const quebra=quebraV===''?null:Math.max(0,parseFloat(quebraV)||0);
   const auditor=q('#nvAuditor').value.trim()||'Leandro Lima';
+  const cargo=q('#nvCargo')?q('#nvCargo').value:'Gerente da loja';
   const gerente=(q('#nvGer')?q('#nvGer').value.trim():'')||l.gerente;
   const comp=q('#nvComp')?q('#nvComp').value.trim():'';
   const obs={};
@@ -1480,7 +1515,7 @@ function salvarVisita(modo){
   const nc=CHECKLIST.filter(i=>itens[i.cod]==='NC').map(i=>i.cod);
   const id=NV.id||(window.novoId?window.novoId():('V'+Date.now().toString().slice(-6)));
   const ant=VISITAS.find(x=>x.id===id);
-  const nova={id:id,lojaId:l.id,data:data,nota:nota,itens:itens,obs:obs,nc:nc,quebra:quebra,auditor:auditor,tipo:'Visita de auditoria',compromisso:comp,gerente:gerente,rascunho:modo!=='final',campo:false,publicado:modo==='final',publicadoEm:modo==='final'?new Date().toISOString():null};
+  const nova={id:id,lojaId:l.id,data:data,nota:nota,itens:itens,obs:obs,nc:nc,quebra:quebra,auditor:auditor,tipo:'Visita de auditoria',compromisso:comp,gerente:gerente,cargo:cargo,rascunho:modo!=='final',campo:false,publicado:modo==='final',publicadoEm:modo==='final'?new Date().toISOString():null};
   if(gerente && gerente!==l.gerente && gerente!=='a informar'){ GER[l.id]=gerente; l.gerente=gerente; try{ localStorage.setItem('dd_gerentes',JSON.stringify(GER)); }catch(e){} }
   const novasFotos=window.absorverFotos?window.absorverFotos(nova):{};
   if(ant){ const ix=VISITAS.indexOf(ant); VISITAS[ix]=nova; } else { VISITAS.unshift(nova); }
@@ -1713,7 +1748,7 @@ function exportarFicha(id){
 
   <div class="grid">
     <div><span>Loja</span><b>${esc(l.nome)}</b><em>${l.regional}</em></div>
-    <div><span>Gerente na visita</span><b>${esc(v.gerente||l.gerente)}</b><em>${(v.gerente&&v.gerente!==l.gerente)?'gerente atual: '+esc(l.gerente):'responsável pela loja'}</em></div>
+    <div><span>${esc((v.cargo||'Gerente da loja').replace(' da loja',''))} na visita</span><b>${esc(v.gerente||l.gerente)}</b><em>${(v.gerente&&v.gerente!==l.gerente)?'gerente atual: '+esc(l.gerente):'responsável pela loja'}</em></div>
     <div><span>Data da visita</span><b>${dataBR(v.data)}</b><em>${a?'visita anterior em '+dataBR(a.data):'primeira visita registrada'}</em></div>
   </div>
 
@@ -1738,7 +1773,7 @@ function exportarFicha(id){
 
   ${respostasPdf?`<h2>Resposta do gerente · antes e depois</h2>${respostasPdf}`:''}
 
-  <div class="assin"><div>Gerente da loja · ${esc(v.gerente||l.gerente)}</div><div>Prevenção de Perdas · ${esc(v.auditor)}</div></div>
+  <div class="assin"><div>${esc(v.cargo||'Gerente da loja')} · ${esc(v.gerente||l.gerente)}</div><div>Coordenador de Prevenção · ${esc(v.auditor||'Leandro Lima')}</div></div>
   </div>
   <script>window.onload=function(){setTimeout(function(){window.print();},400);}<\/script></body></html>`;
   const w=window.open('','_blank');
@@ -2160,7 +2195,36 @@ async function gerarPPT(){
 }
 
 function go(v){ if(ACESSO.papel==='loja'&&(v==='visao'||v==='controles'||v==='reuniao')) v='visitas'; ST.view=v; render(); window.scrollTo({top:0}); }
+var ALERTAS=null;
+function capturarDraftRespostas(){
+  var d={};
+  document.querySelectorAll('textarea[id^="rc_"],input[id^="rc_"]').forEach(function(el){ d[el.id]=el.value; });
+  return d;
+}
+function restaurarDraftRespostas(d){
+  if(!d) return;
+  Object.keys(d).forEach(function(id){ var el=document.getElementById(id); if(el&&!el.disabled&&el.value!==d[id]) el.value=d[id]; });
+}
+function alertasHtml(){
+  if(!ALERTAS||!ALERTAS.perfil) return '';
+  function nomes(a){
+    var vistos={}, arr=[];
+    ((a&&a.itens)||[]).forEach(function(x){ var n=x.loja_nome||''; if(n&&!vistos[n]){ vistos[n]=1; arr.push(n); } });
+    return arr.slice(0,4).join(', ')+(arr.length>4?' +'+(arr.length-4):'');
+  }
+  var partes=[], g=ALERTAS.gerente_pendente||{}, c=ALERTAS.aguardando_coordenacao||{};
+  if(g.total){
+    var ng=nomes(g);
+    partes.push(`<div class="alerta-pend"><div><b>${g.total} resposta(s) do gerente pendente(s)</b><span>${g.lojas||0} loja(s)${ng?' · '+esc(ng):''}${ALERTAS.perfil==='admin'?' · aguardando o gerente responder':''}</span></div></div>`);
+  }
+  if(c.total&&ALERTAS.perfil==='admin'){
+    var nc=nomes(c);
+    partes.push(`<div class="alerta-pend coord"><div><b>Aguardando sua validação: ${c.total} item(ns)</b><span>${c.lojas||0} loja(s)${nc?' · '+esc(nc):''} · o regional já concordou</span></div></div>`);
+  }
+  return partes.length?'<div class="alertas-top">'+partes.join('')+'</div>':'';
+}
 function render(){
+  const _draftResp=capturarDraftRespostas();
   document.querySelectorAll('.nav button,.mnav button').forEach(b=>b.classList.toggle('act',b.dataset.view===ST.view));
   const main=q('#main');
   let html='';
@@ -2177,7 +2241,8 @@ function render(){
   const dr=rascunhos();
   const draftAlert=(isAdmin()&&dr.length&&ST.view!=='visitas')?`<div class="draft-alert"><div><b>${dr.length} rascunho(s) aguardando conclusão</b><span>Começados no celular ou salvos sem finalizar. Revise e publique para liberar aos sócios e regionais.</span></div><button class="btn btn-sm btn-p" onclick="go('visitas')">Revisar e publicar</button></div>`:'';
   const ro=isAdmin()?'':`<div class="ro-strip"><b>Acesso ${perfilNome()}</b> · somente visitas publicadas${ACESSO.papel==='regional'?' da sua regional':''}. Rascunhos e edições ficam com a coordenação.</div>`;
-  main.innerHTML=(ST.view==='reuniao'?'':filterBar())+draftAlert+ro+aviso+html;
+  main.innerHTML=alertasHtml()+(ST.view==='reuniao'?'':filterBar())+draftAlert+ro+aviso+html;
+  restaurarDraftRespostas(_draftResp);
 }
 
 function backup(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify({v:VISITAS.filter(v=>!v.ex),f:UP,g:GER})],{type:'application/json'})); a.download='visitas_'+ymd(hoje)+'.json'; a.click(); }
@@ -2266,6 +2331,7 @@ try{
     var comp=el('nvComp')?el('nvComp').value.trim():'';
     var gerente=(el('nvGer')?el('nvGer').value.trim():'')||l.gerente||'';
     var auditor=(el('nvAuditor')?el('nvAuditor').value.trim():'')||'Leandro Lima';
+    var cargo=el('nvCargo')?el('nvCargo').value:'Gerente da loja';
     var preenchido=Object.keys(itens).length||Object.keys(obs).length||Object.keys(NV.fotos||{}).length||quebra!=null||comp;
     if(!preenchido) return null;
     var aplic=CHECKLIST.filter(function(i){ return itens[i.cod]&&itens[i.cod]!=='NA'; }).length;
@@ -2274,7 +2340,7 @@ try{
     var nc=CHECKLIST.filter(function(i){ return itens[i.cod]==='NC'; }).map(function(i){ return i.cod; });
     var id=NV.id||uuid(); NV.id=id;
     return {id:id,lojaId:l.id,data:data,nota:nota,itens:itens,obs:obs,nc:nc,quebra:quebra,
-      auditor:auditor,tipo:'Visita de auditoria',compromisso:comp,gerente:gerente,
+      auditor:auditor,tipo:'Visita de auditoria',compromisso:comp,gerente:gerente,cargo:cargo,
       rascunho:true,campo:false,publicado:false,publicadoEm:null};
   }
 
@@ -2396,6 +2462,7 @@ try{
       nc:v.nc||[],
       compromisso:v.compromisso||'',
       gerente:v.gerente||null,
+      cargo:v.cargo||'Gerente da loja',
       auditor:v.auditor||null,
       status:v.publicado?'publicado':'rascunho',
       publicado_em:v.publicadoEm||(v.publicado?new Date().toISOString():null),
@@ -2417,6 +2484,7 @@ try{
       tipo:'Visita de auditoria',
       compromisso:r.compromisso||'',
       gerente:r.gerente||'',
+      cargo:r.cargo||'Gerente da loja',
       rascunho:r.status==='rascunho',
       campo:false,
       publicado:r.status==='publicado',
@@ -2485,6 +2553,15 @@ try{
     }catch(e){ console.warn('Compromissos:',e.message||e); }
   }
 
+  async function carregarAlertas(){
+    try{
+      var r=await sb.rpc('alertas_compromissos');
+      if(r.error){ console.warn('Alertas:',r.error.message); return; }
+      ALERTAS=r.data||null;
+    }catch(e){ console.warn('Alertas:',e.message||e); }
+  }
+  window.carregarAlertas=carregarAlertas;
+
   async function carregarDados(){
     var r=await sb.from('visitas').select('*').order('data',{ascending:false});
     if(r.error) throw new Error('Não foi possível carregar as visitas: '+r.error.message);
@@ -2495,6 +2572,7 @@ try{
     });
     await carregarFotos();
     await carregarCompromissos();
+    await carregarAlertas();
     render();
   }
 
@@ -2598,8 +2676,10 @@ try{
     try{
       var r=await sb.from('compromissos').update(payload).eq('id',c.id).select('*').single();
       if(r.error) throw r.error;
-      trocarComp(r.data); render();
-      aviso(ACESSO.papel==='admin'?'Resposta atualizada':'Resposta salva. A coordenação vai validar.');
+      trocarComp(r.data);
+      if(window.carregarAlertas) await window.carregarAlertas();
+      render();
+      aviso(ACESSO.papel==='admin'?'Resposta atualizada':(compFluxo(r.data)==='aguardando_regional'?'Resposta salva. O regional vai validar.':'Resposta salva.'));
     }catch(e){ console.error('Salvar resposta:',e); aviso('Não salvou a resposta: '+(e.message||e)); }
   }
   window.dbSalvarResposta=salvarRespostaBanco;
@@ -2608,13 +2688,34 @@ try{
   async function validarRespostaBanco(vid,cod){
     if(ACESSO.papel!=='admin'){ aviso('Só a coordenação valida respostas.'); return; }
     var c=acharComp(vid,cod); if(!c) return;
+    if(compFluxo(c)!=='aguardando_coordenacao'){ aviso('A validação final só fica disponível depois que o regional concordar.'); return; }
     try{
       var r=await sb.from('compromissos').update({validado:true,validado_em:new Date().toISOString(),validado_por:perfilAtual?perfilAtual.id:null}).eq('id',c.id).select('*').single();
       if(r.error) throw r.error;
-      trocarComp(r.data); render(); aviso('Resposta validada e liberada para sócios e regionais.');
+      trocarComp(r.data);
+      if(window.carregarAlertas) await window.carregarAlertas();
+      render(); aviso('Resposta validada e liberada para sócios e regionais.');
     }catch(e){ console.error('Validar:',e); aviso('Não validou: '+(e.message||e)); }
   }
   window.validarResposta=validarRespostaBanco;
+
+  async function decidirRegionalBanco(vid,cod,decisao){
+    if(ACESSO.papel!=='regional'){ aviso('Só o regional da loja pode decidir.'); return; }
+    var c=acharComp(vid,cod); if(!c){ aviso('Resposta não encontrada.'); return; }
+    if(compFluxo(c)!=='aguardando_regional'||c.validado){ aviso('Esta resposta não está aguardando o regional.'); return; }
+    if(decisao!=='concordo'&&decisao!=='discordo') return;
+    var obs=el('rc_reg_obs_'+cod)?el('rc_reg_obs_'+cod).value.trim():'';
+    if(decisao==='discordo'&&!obs){ aviso('Escreva a observação para o gerente ajustar.'); return; }
+    try{
+      var r=await sb.from('compromissos').update({regional_status:decisao,regional_obs:obs||null}).eq('id',c.id).select('*').single();
+      if(r.error) throw r.error;
+      trocarComp(r.data);
+      if(window.carregarAlertas) await window.carregarAlertas();
+      render();
+      aviso(decisao==='concordo'?'Validação regional registrada. Aguardando validação final da coordenação.':'Devolvido ao gerente para ajuste.');
+    }catch(e){ console.error('Decisão regional:',e); aviso('Não registrou a decisão: '+(e.message||e)); }
+  }
+  window.decidirRegional=decidirRegionalBanco;
 
   async function anexarFotoRespostaBanco(vid,cod,input){
     var c=acharComp(vid,cod);
